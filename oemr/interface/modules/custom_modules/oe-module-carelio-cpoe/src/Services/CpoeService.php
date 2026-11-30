@@ -261,8 +261,8 @@ class CpoeService
                     $cosignCount++;
                 } else {
                     sqlInsert(
-                        "INSERT INTO `prescriptions` (`patient_id`, `provider_id`, `encounter`, `date_added`, `date_modified`, `start_date`, `drug`, `dosage`, `note`, `active`)
-                         VALUES (?, ?, ?, NOW(), NOW(), CURDATE(), ?, ?, ?, 1)",
+                        "INSERT INTO `prescriptions` (`patient_id`, `provider_id`, `encounter`, `date_added`, `date_modified`, `start_date`, `txDate`, `datetime`, `drug`, `dosage`, `note`, `active`, `usage_category`, `usage_category_title`, `request_intent`, `request_intent_title`)
+                         VALUES (?, ?, ?, NOW(), NOW(), CURDATE(), CURDATE(), NOW(), ?, ?, ?, 1, 'inpatient', 'Inpatient', 'order', 'Order')",
                         [$pid, $userId, $encounter, $it['item_name'], $it['dosage_or_instructions'] ?? 'As directed', "Order Set: {$set['set_code']}"]
                     );
                     $placedCount++;
@@ -373,8 +373,8 @@ class CpoeService
         if ($newStatus === 'cosigned') {
             if ($row['order_type'] === 'medication') {
                 sqlInsert(
-                    "INSERT INTO `prescriptions` (`patient_id`, `provider_id`, `encounter`, `date_added`, `date_modified`, `start_date`, `drug`, `note`, `active`)
-                     VALUES (?, ?, ?, NOW(), NOW(), CURDATE(), ?, ?, 1)",
+                    "INSERT INTO `prescriptions` (`patient_id`, `provider_id`, `encounter`, `date_added`, `date_modified`, `start_date`, `txDate`, `datetime`, `drug`, `note`, `active`, `usage_category`, `usage_category_title`, `request_intent`, `request_intent_title`)
+                     VALUES (?, ?, ?, NOW(), NOW(), CURDATE(), CURDATE(), NOW(), ?, ?, 1, 'inpatient', 'Inpatient', 'order', 'Order')",
                     [(int)$row['pid'], $attendingId, (int)$row['encounter'], $row['order_summary'], "Co-signed by Attending #$attendingId"]
                 );
             } elseif (!empty($row['order_ref_id'])) {
