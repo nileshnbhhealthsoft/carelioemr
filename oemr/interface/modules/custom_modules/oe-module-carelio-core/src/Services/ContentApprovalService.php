@@ -15,6 +15,7 @@ class ContentApprovalService
      */
     public static function getAll(?string $filterStatus = null): array
     {
+        self::seedDefaultTemplates(1);
         self::syncOpenEmrLbfLayouts(1);
 
         $params = [];
@@ -37,11 +38,6 @@ class ContentApprovalService
         $items = [];
         while ($row = sqlFetchArray($rows)) {
             $items[] = $row;
-        }
-
-        if (empty($items) && empty($filterStatus)) {
-            self::seedDefaultTemplates(1);
-            return self::getAll();
         }
 
         return $items;
@@ -119,10 +115,16 @@ class ContentApprovalService
         ];
 
         foreach ($defaults as $d) {
+            $exists = sqlQuery(
+                "SELECT `id` FROM `hms_content_approval` WHERE `content_code` = ? LIMIT 1",
+                [$d['content_code']]
+            );
+            if ($exists) {
+                continue;
+            }
             $sql = "INSERT INTO `hms_content_approval`
                     (`content_type`, `content_code`, `version`, `title`, `payload`, `status`, `author_id`, `approved_by`, `approved_at`, `created_at`)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-                    ON DUPLICATE KEY UPDATE `title` = VALUES(`title`)";
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())";
             sqlStatement($sql, [
                 $d['content_type'],
                 $d['content_code'],

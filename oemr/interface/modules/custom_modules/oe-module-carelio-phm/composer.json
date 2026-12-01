@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-phm",
+    "description": "Carelio Hospital EHR - Module 7: Inpatient Pharmacy & Controlled Substances (PHM)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioPhm\\": "src/"
+        }
+    }
+}

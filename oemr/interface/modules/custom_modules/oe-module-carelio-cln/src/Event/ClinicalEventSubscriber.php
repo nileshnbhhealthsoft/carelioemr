@@ -3,7 +3,7 @@
 namespace OpenEMR\Modules\CarelioCln\Event;
 
 use OpenEMR\Core\OEGlobalsBag;
-use OpenEMR\Events\Encounter\EncounterButtonEvent;
+use OpenEMR\Events\Encounter\EncounterFormsListRenderEvent;
 use OpenEMR\Events\Encounter\EncounterMenuEvent;
 use OpenEMR\Events\Encounter\LoadEncounterFormFilterEvent;
 use OpenEMR\Modules\CarelioCore\Services\ClinicalDocumentationService;
@@ -21,7 +21,7 @@ class ClinicalEventSubscriber implements EventSubscriberInterface
         return [
             EncounterMenuEvent::MENU_RENDER => ['onEncounterMenuRender', -10],
             LoadEncounterFormFilterEvent::EVENT_NAME => ['onLoadEncounterFormFilter', 10],
-            EncounterButtonEvent::BUTTON_RENDER => ['onEncounterButtonRender', 10],
+            EncounterFormsListRenderEvent::EVENT_SECTION_RENDER_PRE => ['onEncounterFormsListRenderPre', 10],
         ];
     }
 
@@ -151,15 +151,15 @@ class ClinicalEventSubscriber implements EventSubscriberInterface
     }
 
     /**
-     * Inject "Carelio: Follow-Up Recall" button into OpenEMR's native Encounter toolbar
+     * Inject "Follow-Up Recall" button into OpenEMR's native Encounter Forms header
      */
-    public function onEncounterButtonRender(EncounterButtonEvent $event): void
+    public function onEncounterFormsListRenderPre(EncounterFormsListRenderEvent $event): void
     {
         $webRoot = $GLOBALS['webroot'] ?? '/carelioemr/oemr';
         $url = htmlspecialchars($webRoot . '/interface/modules/custom_modules/oe-module-carelio-cln/recall_from_encounter.php');
-        $btn = '<a href="' . $url . '" class="btn btn-warning btn-sm ml-1" target="_blank" title="Schedule Follow-Up Recall from Encounter">'
-             . '<i class="fa fa-bell mr-1"></i> Follow-Up Recall</a>';
-        $existing = (string)$event->displayButton();
-        $event->setButton($existing . $btn);
+        echo '<div class="d-inline-block mb-2 mr-2">'
+           . '<a href="' . $url . '" class="btn btn-warning btn-sm" target="_blank" title="Schedule Follow-Up Recall from Encounter">'
+           . '<i class="fa fa-bell mr-1"></i> Follow-Up Recall</a>'
+           . '</div>';
     }
 }
