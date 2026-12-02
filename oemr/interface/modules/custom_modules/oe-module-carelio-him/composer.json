@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-him",
+    "description": "Carelio Hospital EHR - Module 8: Health Information Management & Medical Records (HIM)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioHim\\": "src/"
+        }
+    }
+}
