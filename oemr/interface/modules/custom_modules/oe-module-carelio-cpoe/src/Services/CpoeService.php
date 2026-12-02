@@ -173,6 +173,7 @@ class CpoeService
             ['ALERT-PANIC-POTASSIUM', '2823-3', 'Serum Potassium (K+)', 2.800, 6.500, 'mmol/L', 30],
             ['ALERT-PANIC-GLUCOSE', '2345-7', 'Serum Glucose', 2.500, 25.000, 'mmol/L', 30],
             ['ALERT-PANIC-HEMOGLOBIN', '718-7', 'Hemoglobin (Hb)', 6.500, 20.000, 'g/dL', 30],
+            ['ALERT-PANIC-LACTATE', '2524-7', 'Serum Lactate STAT', null, 4.000, 'mmol/L', 30],
         ];
         foreach ($rules as $rl) {
             $ex = sqlQuery("SELECT `id` FROM `hms_alert_rule` WHERE `rule_code` = ? LIMIT 1", [$rl[0]]);

@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-rpt",
+    "description": "Carelio Hospital EHR - Module 12 (Spec 18.12): Reporting, Analytics & Ministry of Health Returns (RPT)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioRpt\\": "src/"
+        }
+    }
+}
