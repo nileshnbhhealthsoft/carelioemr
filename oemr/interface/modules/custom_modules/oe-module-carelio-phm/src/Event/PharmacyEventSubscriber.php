@@ -21,9 +21,11 @@ class PharmacyEventSubscriber implements EventSubscriberInterface
     {
         $webRoot = $GLOBALS['webroot'] ?? '/carelioemr/oemr';
         $pid = (int)($event->getPid() ?? 0);
-        $url = htmlspecialchars($webRoot . '/interface/modules/custom_modules/oe-module-carelio-phm/index.php' . ($pid > 0 ? '?pid=' . $pid : ''));
+        $url = $webRoot . '/interface/modules/custom_modules/oe-module-carelio-phm/index.php' . ($pid > 0 ? '?pid=' . $pid : '');
+        $safeUrl = htmlspecialchars($url);
+        $jsUrl = htmlspecialchars(json_encode($url), ENT_QUOTES);
         echo '<div class="d-inline-block mb-2 mr-2">'
-           . '<a href="' . $url . '" class="btn btn-secondary btn-sm" target="_blank" title="Open Carelio Pharmacy &amp; Drug Interaction Check">'
+           . '<a href="' . $safeUrl . '" onclick="if(top && typeof top.navigateTab===\'function\'){top.navigateTab(' . $jsUrl . ',\'hms_phm_mod\',function(){if(typeof top.activateTabByName===\'function\'){top.activateTabByName(\'hms_phm_mod\',true);}});return false;}" class="btn btn-secondary btn-sm" title="Open Carelio Pharmacy &amp; Drug Interaction Check">'
            . '<i class="fa fa-medkit mr-1"></i> Pharmacy &amp; Narcotics (PHM)</a>'
            . '</div>';
     }

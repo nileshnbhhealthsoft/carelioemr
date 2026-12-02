@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-admin",
+    "description": "Carelio Hospital EHR - Module 9: Security, Audit & Integration Engine (ADMIN)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioAdmin\\": "src/"
+        }
+    }
+}

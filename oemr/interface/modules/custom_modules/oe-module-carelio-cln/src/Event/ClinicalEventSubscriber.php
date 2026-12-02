@@ -156,9 +156,11 @@ class ClinicalEventSubscriber implements EventSubscriberInterface
     public function onEncounterFormsListRenderPre(EncounterFormsListRenderEvent $event): void
     {
         $webRoot = $GLOBALS['webroot'] ?? '/carelioemr/oemr';
-        $url = htmlspecialchars($webRoot . '/interface/modules/custom_modules/oe-module-carelio-cln/recall_from_encounter.php');
+        $url = $webRoot . '/interface/modules/custom_modules/oe-module-carelio-cln/recall_from_encounter.php';
+        $safeUrl = htmlspecialchars($url);
+        $jsUrl = htmlspecialchars(json_encode($url), ENT_QUOTES);
         echo '<div class="d-inline-block mb-2 mr-2">'
-           . '<a href="' . $url . '" class="btn btn-warning btn-sm" target="_blank" title="Schedule Follow-Up Recall from Encounter">'
+           . '<a href="' . $safeUrl . '" onclick="if(top && typeof top.navigateTab===\'function\'){top.navigateTab(' . $jsUrl . ',\'hms_cln_recall\',function(){if(typeof top.activateTabByName===\'function\'){top.activateTabByName(\'hms_cln_recall\',true);}});return false;}" class="btn btn-warning btn-sm" title="Schedule Follow-Up Recall from Encounter">'
            . '<i class="fa fa-bell mr-1"></i> Follow-Up Recall</a>'
            . '</div>';
     }
