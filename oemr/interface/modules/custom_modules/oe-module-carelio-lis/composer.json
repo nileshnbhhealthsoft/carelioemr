@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-lis",
+    "description": "Carelio Hospital EHR - Module 11 (Spec 18.11): Laboratory Information System / OpenELIS (LIS)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioLis\\": "src/"
+        }
+    }
+}
