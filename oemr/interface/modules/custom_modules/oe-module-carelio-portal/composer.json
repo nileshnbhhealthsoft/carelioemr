@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-portal",
+    "description": "Carelio Hospital EHR - Module 13 (Spec 18.13): Patient Portal, Telehealth & Post-Discharge Surveys (PORTAL)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioPortal\\": "src/"
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-emar",
+    "description": "Carelio Hospital EHR - Module 15 (Spec 18.15): Electronic Medication Administration Record (eMAR)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioEmar\\": "src/"
+        }
+    }
+}
