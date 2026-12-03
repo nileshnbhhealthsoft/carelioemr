@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-adt",
+    "description": "Carelio Hospital EHR - Module 14 (Spec 18.14): Bed Management & Movements (ADT)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioAdt\\": "src/"
+        }
+    }
+}
