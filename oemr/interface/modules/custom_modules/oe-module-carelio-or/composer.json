@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-or",
+    "description": "Carelio Hospital EHR - Module 16 (Spec 18.16): Operating Theatre Management & Anesthesia (OR)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioOr\\": "src/"
+        }
+    }
+}
