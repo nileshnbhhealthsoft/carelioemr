@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-obs",
+    "description": "Carelio Hospital EHR - Module 18 (Spec 18.18): Obstetrics, Labor & Neonatal Care (OBS)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioObs\\": "src/"
+        }
+    }
+}
