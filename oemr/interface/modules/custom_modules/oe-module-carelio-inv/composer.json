@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-inv",
+    "description": "Carelio Hospital EHR - Module 19 (Spec 18.19): Ward Consumables, Hospital Stores & Procurement (INV)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioInv\\": "src/"
+        }
+    }
+}
