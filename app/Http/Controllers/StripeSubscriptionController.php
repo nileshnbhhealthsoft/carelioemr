@@ -7,7 +7,11 @@ use App\Models\Subscription;
 use App\Models\User;
 use Stripe\Stripe;
 use Stripe\PaymentIntent;
+use Stripe\SetupIntent;
+use Stripe\Subscription as StripeApiSubscription;
+use Stripe\Product;
 use Stripe\Customer;
+use Stripe\Webhook;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -54,6 +58,87 @@ class StripeSubscriptionController extends Controller
             'success' => false,
             'message' => 'Invalid credentials'
         ], 401);
+    }
+
+    /**
+     * Start a 3-Month Free Trial without requiring card details.
+     */
+    public function startFreeTrial(Request $request)
+    {
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $request->merge(['email' => $normalizedEmail]);
+
+        $request->validate([
+            'doctor_name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                function ($attribute, $value, $fail) {
+                    $normalized = strtolower(trim((string) $value));
+                    if ($this->findActiveSubscriptionByEmail($normalized)) {
+                        $fail($this->duplicateEmailMessage());
+                    }
+                },
+            ],
+            'site_name' => 'nullable|string|max:255',
+            'practice_type' => 'nullable|string',
+            'region' => 'nullable|string',
+            'billing_cycle' => 'nullable|in:monthly,yearly',
+        ]);
+
+        try {
+            $billingCycle = $request->billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+            $plan = $this->getSubscriptionPlan($billingCycle);
+            $siteName = trim((string) $request->site_name) ?: (($request->doctor_name ?? 'Doctor') . ' Practice');
+
+            $subscription = Subscription::create($this->filterSubscriptionPayload([
+                'doctor_name' => $request->doctor_name,
+                'site_name' => $siteName,
+                'email' => $request->email,
+                'practice_type' => $request->practice_type ?? 'General Practice',
+                'region' => $request->region ?? 'LC',
+                'amount' => $plan['amount_decimal'],
+                'currency' => 'usd',
+                'payment_status' => 'trialing',
+                'stripe_status' => 'trialing',
+                'provision_status' => 'pending',
+                'setup_cost_status' => 'setup_cost_additional_billed_separately',
+                'billing_cycle' => $billingCycle,
+                'billing_interval_months' => $plan['interval_months'],
+                'discount_amount' => $plan['discount_amount'],
+                'paid_at' => Carbon::now(),
+            ]));
+
+            Subscription::where('email', $subscription->email)
+                ->where('payment_status', 'pending')
+                ->where('id', '!=', $subscription->id)
+                ->delete();
+
+            $subscriptionId = $subscription->id;
+            app()->terminating(function () use ($subscriptionId) {
+                $subscription = Subscription::find($subscriptionId);
+                if (!$subscription) {
+                    return;
+                }
+                try {
+                    if ($subscription->email) {
+                        Mail::to($subscription->email)->send(new RegistrationAcknowledgementMail($subscription));
+                    }
+                } catch (\Exception $mailEx) {
+                    \Log::warning('Registration acknowledgement mail error: ' . $mailEx->getMessage());
+                }
+                ProvisionOpenEmrTenantJob::dispatch($subscription);
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => '3-month free trial activated (no card required). CarelioEMR tenant provisioning has started.',
+                'subscriber' => $subscription->fresh(),
+                'trial_end' => Carbon::now()->addDays(90)->toDateString(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -107,12 +192,11 @@ class StripeSubscriptionController extends Controller
                 ]);
             }
 
-            // 2. Create Stripe Payment Intent dynamically
-            $intent = PaymentIntent::create([
-                'amount' => $amount,
-                'currency' => $currency,
+            // 2. Create Stripe SetupIntent for 3-Month Free Trial ($0 due today)
+            $setupIntent = SetupIntent::create([
                 'customer' => $customer->id,
-                'receipt_email' => $request->email,
+                'usage' => 'off_session',
+                'payment_method_types' => ['card'],
                 'description' => $plan['description'] . " - {$request->doctor_name}",
                 'metadata' => [
                     'subscriber_name' => $request->doctor_name,
@@ -122,10 +206,8 @@ class StripeSubscriptionController extends Controller
                     'billing_cycle' => $billingCycle,
                     'billing_interval_months' => (string) $plan['interval_months'],
                     'discount_amount' => number_format($plan['discount_amount'], 2, '.', ''),
+                    'trial_period_days' => '90',
                     'setup_cost_note' => 'Setup cost will be an additional cost'
-                ],
-                'automatic_payment_methods' => [
-                    'enabled' => true,
                 ],
             ]);
 
@@ -141,7 +223,7 @@ class StripeSubscriptionController extends Controller
                     'practice_type' => $request->practice_type ?? 'General Practice',
                     'region' => $request->region ?? 'LC',
                     'stripe_customer_id' => $customer->id,
-                    'stripe_payment_intent_id' => $intent->id,
+                    'stripe_payment_intent_id' => $setupIntent->id,
                     'amount' => $plan['amount_decimal'],
                     'billing_cycle' => $billingCycle,
                     'billing_interval_months' => $plan['interval_months'],
@@ -156,7 +238,7 @@ class StripeSubscriptionController extends Controller
                     'practice_type' => $request->practice_type ?? 'General Practice',
                     'region' => $request->region ?? 'LC',
                     'stripe_customer_id' => $customer->id,
-                    'stripe_payment_intent_id' => $intent->id,
+                    'stripe_payment_intent_id' => $setupIntent->id,
                     'amount' => $plan['amount_decimal'],
                     'currency' => 'usd',
                     'payment_status' => 'pending',
@@ -169,8 +251,8 @@ class StripeSubscriptionController extends Controller
             }
 
             return response()->json([
-                'clientSecret' => $intent->client_secret,
-                'paymentIntentId' => $intent->id,
+                'clientSecret' => $setupIntent->client_secret,
+                'setupIntentId' => $setupIntent->id,
                 'subscriptionId' => $subscription->id,
                 'customerId' => $customer->id,
             ]);
@@ -186,11 +268,145 @@ class StripeSubscriptionController extends Controller
     public function confirmPayment(Request $request)
     {
         $request->validate([
-            'payment_intent_id' => 'required|string',
+            'setup_intent_id' => 'required_without:payment_intent_id|string',
+            'payment_intent_id' => 'required_without:setup_intent_id|string',
         ]);
 
         try {
-            $intent = PaymentIntent::retrieve($request->payment_intent_id);
+            $intentId = (string) ($request->setup_intent_id ?: $request->payment_intent_id);
+            $isSetupIntent = str_starts_with($intentId, 'seti_') || $request->filled('setup_intent_id');
+
+            if ($isSetupIntent) {
+                $setupIntent = SetupIntent::retrieve($intentId);
+                if ($setupIntent->status !== 'succeeded') {
+                    return response()->json(['error' => 'Card setup is not complete.'], 422);
+                }
+
+                $customerId = (string) $setupIntent->customer;
+                $paymentMethodId = (string) $setupIntent->payment_method;
+                $customer = Customer::retrieve($customerId);
+                $receiptEmail = strtolower(trim((string) ($customer->email ?? $request->email ?? '')));
+
+                if ($receiptEmail !== '') {
+                    $duplicateSubscription = $this->findActiveSubscriptionByEmail($receiptEmail, $intentId);
+                    if ($duplicateSubscription) {
+                        return response()->json([
+                            'error' => $this->duplicateEmailMessage(),
+                            'subscription_id' => $duplicateSubscription->id,
+                        ], 409);
+                    }
+                }
+
+                // Set default payment method for off-session recurring invoices after the 90-day trial
+                Customer::update($customerId, [
+                    'invoice_settings' => ['default_payment_method' => $paymentMethodId],
+                ]);
+
+                $billingCycle = ($setupIntent->metadata->billing_cycle ?? 'monthly') === 'yearly' ? 'yearly' : 'monthly';
+                $plan = $this->getSubscriptionPlan($billingCycle);
+                $checkoutMode = $request->input('checkout_mode', 'buy');
+
+                $subParams = [
+                    'customer' => $customerId,
+                    'default_payment_method' => $paymentMethodId,
+                    'items' => $this->resolveSubscriptionItems($billingCycle, $plan),
+                    'payment_settings' => [
+                        'save_default_payment_method' => 'on_subscription',
+                    ],
+                    'metadata' => [
+                        'subscriber_name' => $setupIntent->metadata->subscriber_name ?? $request->doctor_name ?? 'Doctor',
+                        'site_name' => $setupIntent->metadata->site_name ?? $request->site_name ?? '',
+                        'billing_cycle' => $billingCycle,
+                    ],
+                ];
+                if ($checkoutMode === 'trial') {
+                    $subParams['trial_period_days'] = 90;
+                }
+
+                $stripeSub = StripeApiSubscription::create($subParams);
+
+                $subscription = Subscription::where('stripe_payment_intent_id', $intentId)->first();
+                if (!$subscription && $receiptEmail !== '') {
+                    $subscription = Subscription::where('email', $receiptEmail)
+                        ->where('payment_status', 'pending')
+                        ->first();
+                }
+
+                $subStatus = $stripeSub->status ?: 'trialing';
+                $payload = [
+                    'doctor_name' => $setupIntent->metadata->subscriber_name ?? $request->doctor_name ?? 'Doctor',
+                    'site_name' => $setupIntent->metadata->site_name ?? $request->site_name ?? null,
+                    'email' => $receiptEmail ?: $request->email,
+                    'practice_type' => $setupIntent->metadata->practice_type ?? 'General Practice',
+                    'region' => $setupIntent->metadata->region ?? 'LC',
+                    'stripe_customer_id' => $customerId,
+                    'stripe_payment_intent_id' => $intentId,
+                    'stripe_subscription_id' => $stripeSub->id,
+                    'stripe_status' => $subStatus,
+                    'amount' => $plan['amount_decimal'],
+                    'currency' => 'usd',
+                    'payment_status' => $subStatus,
+                    'provision_status' => 'pending',
+                    'setup_cost_status' => 'setup_cost_additional_billed_separately',
+                    'billing_cycle' => $billingCycle,
+                    'billing_interval_months' => $plan['interval_months'],
+                    'discount_amount' => $plan['discount_amount'],
+                    'paid_at' => Carbon::now(),
+                ];
+
+                if (!$subscription) {
+                    $subscription = Subscription::create($this->filterSubscriptionPayload($payload));
+                } else {
+                    $subscription->update($this->filterSubscriptionPayload([
+                        'stripe_payment_intent_id' => $intentId,
+                        'stripe_subscription_id' => $stripeSub->id,
+                        'stripe_status' => $subStatus,
+                        'site_name' => $subscription->site_name ?: $payload['site_name'],
+                        'amount' => $plan['amount_decimal'],
+                        'payment_status' => $subStatus,
+                        'billing_cycle' => $billingCycle,
+                        'billing_interval_months' => $plan['interval_months'],
+                        'discount_amount' => $plan['discount_amount'],
+                        'paid_at' => Carbon::now(),
+                    ]));
+                }
+
+                if ($subscription->email) {
+                    Subscription::where('email', $subscription->email)
+                        ->where('payment_status', 'pending')
+                        ->where('id', '!=', $subscription->id)
+                        ->delete();
+                }
+
+                $subscriptionId = $subscription->id;
+                app()->terminating(function () use ($subscriptionId) {
+                    $subscription = Subscription::find($subscriptionId);
+                    if (!$subscription) {
+                        return;
+                    }
+                    try {
+                        if ($subscription->email) {
+                            Mail::to($subscription->email)->send(new RegistrationAcknowledgementMail($subscription));
+                        }
+                    } catch (\Exception $mailEx) {
+                        \Log::warning('Registration acknowledgement mail error: ' . $mailEx->getMessage());
+                    }
+                    ProvisionOpenEmrTenantJob::dispatch($subscription);
+                });
+
+                return response()->json([
+                    'success' => true,
+                    'message' => '3-month free trial activated ($0.00 charged today). CarelioEMR tenant provisioning has started.',
+                    'subscriber' => $subscription->fresh(),
+                    'stripe_subscription_id' => $stripeSub->id,
+                    'trial_end' => $stripeSub->trial_end ? Carbon::createFromTimestamp($stripeSub->trial_end)->toDateString() : null,
+                    'openemr_site_url' => $subscription->openemr_site_url,
+                    'tenant_slug' => $subscription->tenant_slug,
+                    'openemr_database' => $subscription->openemr_database,
+                ]);
+            }
+
+            $intent = PaymentIntent::retrieve($intentId);
             $receiptEmail = strtolower(trim((string) ($intent->receipt_email ?? $request->email ?? '')));
 
             if ($intent->status === 'succeeded' && $receiptEmail !== '') {
@@ -300,6 +516,84 @@ class StripeSubscriptionController extends Controller
             'count' => $subscribers->count(),
             'subscribers' => $subscribers
         ]);
+    }
+
+    protected function resolveSubscriptionItems(string $billingCycle, array $plan): array
+    {
+        $configuredPriceId = $billingCycle === 'yearly'
+            ? config('services.stripe.price_yearly')
+            : config('services.stripe.price_monthly');
+
+        if (!empty($configuredPriceId)) {
+            return [['price' => $configuredPriceId]];
+        }
+
+        $product = Product::create([
+            'name' => $billingCycle === 'yearly'
+                ? 'CarelioEMR Cloud Platform (Yearly)'
+                : 'CarelioEMR Cloud Platform (Monthly)',
+        ]);
+
+        return [[
+            'price_data' => [
+                'currency' => 'usd',
+                'product' => $product->id,
+                'unit_amount' => $plan['amount_cents'],
+                'recurring' => [
+                    'interval' => $billingCycle === 'yearly' ? 'year' : 'month',
+                ],
+            ],
+        ]];
+    }
+
+    /**
+     * Handle Stripe webhook events for recurring billing & trial conversions.
+     */
+    public function handleWebhook(Request $request)
+    {
+        $payload = $request->getContent();
+        $sigHeader = $request->header('Stripe-Signature');
+        $webhookSecret = config('services.stripe.webhook_secret');
+
+        try {
+            $event = !empty($webhookSecret)
+                ? Webhook::constructEvent($payload, (string) $sigHeader, $webhookSecret)
+                : json_decode($payload, false, 512, JSON_THROW_ON_ERROR);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => 'Invalid webhook payload: ' . $e->getMessage()], 400);
+        }
+
+        $type = $event->type ?? '';
+        $object = $event->data->object ?? null;
+
+        if ($object && in_array($type, ['customer.subscription.updated', 'customer.subscription.deleted'], true)) {
+            $sub = Subscription::where('stripe_subscription_id', $object->id ?? '')->first();
+            if ($sub) {
+                $sub->update($this->filterSubscriptionPayload([
+                    'stripe_status' => $object->status ?? $sub->stripe_status,
+                    'payment_status' => $object->status ?? $sub->payment_status,
+                ]));
+            }
+        } elseif ($object && $type === 'invoice.payment_succeeded' && !empty($object->subscription)) {
+            $sub = Subscription::where('stripe_subscription_id', $object->subscription)->first();
+            if ($sub) {
+                $sub->update($this->filterSubscriptionPayload([
+                    'stripe_status' => 'active',
+                    'payment_status' => 'succeeded',
+                    'paid_at' => Carbon::now(),
+                ]));
+            }
+        } elseif ($object && $type === 'invoice.payment_failed' && !empty($object->subscription)) {
+            $sub = Subscription::where('stripe_subscription_id', $object->subscription)->first();
+            if ($sub) {
+                $sub->update($this->filterSubscriptionPayload([
+                    'stripe_status' => 'past_due',
+                    'payment_status' => 'past_due',
+                ]));
+            }
+        }
+
+        return response()->json(['received' => true]);
     }
 
     protected function getSubscriptionPlan(string $billingCycle): array
