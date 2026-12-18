@@ -224,7 +224,7 @@ class StripeSubscriptionController extends Controller
                     'region' => $intent->metadata->region ?? 'LC',
                     'stripe_customer_id' => $intent->customer,
                     'stripe_payment_intent_id' => $intent->id,
-                    'amount' => ($intent->amount_received ?? $intent->amount ?? 8000) / 100,
+                    'amount' => ($intent->amount_received ?? $intent->amount ?? 6000) / 100,
                     'currency' => 'usd',
                     'payment_status' => $intent->status === 'succeeded' ? 'succeeded' : $intent->status,
                     'provision_status' => 'pending',
@@ -306,20 +306,20 @@ class StripeSubscriptionController extends Controller
     {
         if ($billingCycle === 'yearly') {
             return [
-                'amount_cents' => 88000,
-                'amount_decimal' => 880.00,
-                'discount_amount' => 80.00,
+                'amount_cents' => 66000,
+                'amount_decimal' => 660.00,
+                'discount_amount' => 60.00,
                 'interval_months' => 12,
-                'description' => 'CarelioEMR Yearly Subscription ($880/year, $80 discount)',
+                'description' => 'CarelioEMR Yearly Subscription (3-Month Free Trial, then $660/year, $60 discount)',
             ];
         }
 
         return [
-            'amount_cents' => 8000,
-            'amount_decimal' => 80.00,
+            'amount_cents' => 6000,
+            'amount_decimal' => 60.00,
             'discount_amount' => 0.00,
             'interval_months' => 1,
-            'description' => 'CarelioEMR Monthly Subscription ($80/mo)',
+            'description' => 'CarelioEMR Monthly Subscription (3-Month Free Trial, then $60/mo)',
         ];
     }
 

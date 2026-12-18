@@ -37,11 +37,7 @@ if (isset($_POST['action'])) {
     header('Content-Type: application/json');
     try {
         $action = $_POST['action'];
-        if ($action === 'seed_saint_lucia') {
-            LocationHierarchyService::seedSaintLuciaHospital(1);
-            echo json_encode(['success' => true, 'message' => 'Saint Lucia OKEU Hospital layout seeded successfully!']);
-            exit;
-        } elseif ($action === 'add_location') {
+        if ($action === 'add_location') {
             $id = LocationHierarchyService::addLocation($_POST);
             echo json_encode(['success' => true, 'id' => $id, 'message' => 'Location added successfully!']);
             exit;
@@ -177,9 +173,6 @@ $page = $_GET['page'] ?? 'locations';
 
             <?php if ($page === 'locations'): ?>
             <div>
-                <button class="btn btn-outline-primary btn-sm mr-2" id="btnSeedHospital">
-                    <i class="fa fa-magic mr-1"></i> Seed Saint Lucia Hospital Layout
-                </button>
                 <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#modalAddLocation">
                     <i class="fa fa-plus-circle mr-1"></i> Add Location Node
                 </button>
@@ -209,10 +202,7 @@ $page = $_GET['page'] ?? 'locations';
                     <div class="text-center py-5">
                         <i class="fa fa-bed fa-3x text-muted mb-3"></i>
                         <h5>No Hospital Locations Configured</h5>
-                        <p class="text-muted">Click <strong>"Seed Saint Lucia Hospital Layout"</strong> to automatically generate the national hospital layout (OKEU Hospital model with ED, Maternity, Medical/Surgical, and ICU wards).</p>
-                        <button class="btn btn-primary" onclick="document.getElementById('btnSeedHospital').click();">
-                            <i class="fa fa-magic mr-1"></i> Seed Saint Lucia Layout
-                        </button>
+                        <p class="text-muted">Click <strong>"Add Location Node"</strong> above to start configuring your hospital sites, buildings, floors, wards, rooms, and beds.</p>
                     </div>
                 <?php else: ?>
                     <div class="row mb-3">
@@ -423,21 +413,6 @@ $page = $_GET['page'] ?? 'locations';
 
 <script>
 $(document).ready(function() {
-    // Seed Saint Lucia default hospital layout
-    $('#btnSeedHospital').on('click', function() {
-        if (!confirm('This will seed the Saint Lucia OKEU Hospital baseline (Emergency, Maternity, Medical/Surgical, ICU wards and beds). Proceed?')) {
-            return;
-        }
-        $.post('index.php', { action: 'seed_saint_lucia' }, function(resp) {
-            if (resp.success) {
-                alert(resp.message);
-                location.reload();
-            } else {
-                alert('Error: ' + resp.error);
-            }
-        }, 'json');
-    });
-
     // Add location form submit
     $('#formAddLocation').on('submit', function(e) {
         e.preventDefault();

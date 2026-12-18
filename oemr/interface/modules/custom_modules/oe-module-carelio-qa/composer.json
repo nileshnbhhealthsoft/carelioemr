@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-qa",
+    "description": "Carelio Hospital EHR - Module 22 (Spec 18.21): Quality, Incidents & Infection Control (QA)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioQa\\": "src/"
+        }
+    }
+}

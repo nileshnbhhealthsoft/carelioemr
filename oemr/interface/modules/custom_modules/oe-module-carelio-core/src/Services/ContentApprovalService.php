@@ -15,7 +15,6 @@ class ContentApprovalService
      */
     public static function getAll(?string $filterStatus = null): array
     {
-        self::seedDefaultTemplates(1);
         self::syncOpenEmrLbfLayouts(1);
 
         $params = [];
