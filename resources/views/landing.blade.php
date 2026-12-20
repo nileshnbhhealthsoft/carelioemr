@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'CarelioEMR - Cloud EMR & EHR Healthcare Platform ($80/month)')
+@section('title', 'CarelioEMR - Cloud EMR & EHR Healthcare Platform (3-Month Free Trial, then $60/month)')
 
 @section('content')
 
@@ -32,7 +32,7 @@
             <a href="#workspace" class="hover:text-blue-600 transition-colors whitespace-nowrap">Platform Features</a>
             <a href="#pricing" class="hover:text-blue-600 transition-colors whitespace-nowrap flex items-center gap-1.5">
                 <span>Pricing</span>
-                <span class="text-blue-600 font-extrabold text-[11px] 2xl:text-xs bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">$80/mo</span>
+                <span class="text-blue-600 font-extrabold text-[11px] 2xl:text-xs bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">$60/mo</span>
             </a>
             <a href="#contact" class="hover:text-blue-600 transition-colors whitespace-nowrap">Contact</a>
         </nav>
@@ -46,7 +46,7 @@
 
             <button onclick="openCheckoutModal()" class="flex items-center space-x-1.5 2xl:space-x-2 px-3.5 2xl:px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-all cursor-pointer whitespace-nowrap">
                 <i data-lucide="credit-card" class="w-4 h-4 stroke-[2.5]"></i>
-                <span>Subscribe Now ($80/mo)</span>
+                <span>Start 3-Mo Free Trial ($60/mo)</span>
             </button>
         </div>
 
@@ -54,7 +54,7 @@
         <div class="flex items-center space-x-2 xl:hidden shrink-0">
             <button onclick="openCheckoutModal()" class="hidden sm:flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-sm hover:bg-blue-700 transition-all cursor-pointer whitespace-nowrap">
                 <i data-lucide="credit-card" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-                <span>Subscribe ($80/mo)</span>
+                <span>3-Mo Free Trial ($60/mo)</span>
             </button>
             <button onclick="toggleMobileMenu()" type="button" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200 transition-all cursor-pointer" aria-label="Toggle navigation menu">
                 <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>
@@ -72,7 +72,7 @@
             <a href="#workspace" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-blue-600 transition-colors">Platform Features</a>
             <a href="#pricing" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-blue-600 transition-colors flex items-center justify-between">
                 <span>Pricing</span>
-                <span class="text-blue-600 font-extrabold text-xs bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">$80/mo</span>
+                <span class="text-blue-600 font-extrabold text-xs bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200">$60/mo</span>
             </a>
             <a href="#contact" onclick="toggleMobileMenu(false)" class="px-3 py-2 rounded-lg hover:bg-slate-50 hover:text-blue-600 transition-colors">Contact</a>
         </nav>
@@ -83,7 +83,7 @@
             </a>
             <button onclick="toggleMobileMenu(false); openCheckoutModal();" class="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-all cursor-pointer">
                 <i data-lucide="credit-card" class="w-4 h-4 stroke-[2.5]"></i>
-                <span>Subscribe Now ($80/mo)</span>
+                <span>Start 3-Mo Free Trial ($60/mo)</span>
             </button>
         </div>
     </div>
@@ -114,7 +114,8 @@
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 max-w-xl mx-auto lg:mx-0">
                     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs text-left min-w-0">
                         <div class="text-xs text-slate-400 font-bold uppercase truncate">Monthly License</div>
-                        <div class="text-xl font-black text-blue-600 mt-0.5">$80 / month</div>
+                        <div class="text-xl font-black text-blue-600 mt-0.5">$60 / month</div>
+                        <div class="text-[11px] font-extrabold text-emerald-600 mt-0.5">First 3 Months Free Trial</div>
                     </div>
                     <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-2xs text-left min-w-0">
                         <div class="text-xs text-slate-400 font-bold uppercase truncate">Setup Cost Note</div>
@@ -130,7 +131,7 @@
                 <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
                     <button onclick="openCheckoutModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-blue-600 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer flex items-center justify-center space-x-2">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        <span>Subscribe Now – $80/Month</span>
+                        <span>Start 3-Month Free Trial – Then $60/mo</span>
                     </button>
                     
                     <a href="#services" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-100 transition-all text-center">
@@ -172,7 +173,7 @@
                     <h3 class="text-xl font-extrabold text-slate-900">General Practice / GP</h3>
                     <p class="text-xs text-slate-600 leading-relaxed font-medium">Basic EMR setup for General Practice, Family Medicine, solo doctors and primary care clinics.</p>
                 </div>
-                <div class="pt-2 text-xs font-bold text-blue-600">$80/month per practice</div>
+                <div class="pt-2 text-xs font-bold text-blue-600">First 3 months free, then $60/month per practice</div>
             </div>
 
             <!-- CARD 2: Hospital -->
@@ -858,43 +859,47 @@
     </div>
 </section>
 
-<!-- 4 & 5. Pricing Section ($80/month + Yearly Discount + Setup Cost Note & Custom Pricing) -->
+<!-- 4 & 5. Pricing Section (3-Month Free Trial + $60/month + Yearly Discount + Setup Cost Note & Custom Pricing) -->
 <section id="pricing" class="py-20 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         
         <div class="text-center max-w-3xl mx-auto space-y-3">
             <span class="text-xs uppercase font-extrabold tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">Simple &amp; Transparent Pricing</span>
-            <h2 class="text-3xl sm:text-4xl font-black text-slate-900">Monthly or Yearly Subscription</h2>
-            <p class="text-sm text-slate-600 font-medium">Choose monthly billing or pay yearly and save $80 on the same complete platform access.</p>
+            <h2 class="text-3xl sm:text-4xl font-black text-slate-900">First 3 Months Free Trial, Then $60/Month</h2>
+            <p class="text-sm text-slate-600 font-medium">Start with a <strong>free 3-month trial</strong> on any plan. After your trial, choose monthly billing at <strong>$60/month</strong> or pay yearly and save $60.</p>
         </div>
 
         <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg relative">
+                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider whitespace-nowrap">
+                    3-Month Free Trial
+                </div>
                 <div class="text-center space-y-4 pt-2">
                     <h3 class="text-2xl font-black text-slate-900">Monthly Plan</h3>
                     <div class="flex items-baseline justify-center space-x-1">
-                        <span class="text-5xl font-black text-blue-600">$80</span>
+                        <span class="text-5xl font-black text-blue-600">$60</span>
                         <span class="text-sm font-bold text-slate-500">/ month</span>
                     </div>
+                    <p class="text-xs text-emerald-700 font-extrabold">First 3 months FREE trial, then $60/month.</p>
                     <p class="text-xs text-slate-500 font-semibold">Flexible month-to-month CarelioEMR cloud access.</p>
                     <button onclick="openCheckoutModal('monthly')" class="w-full py-4 rounded-2xl bg-blue-600 text-white font-black text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer">
-                        Subscribe Monthly
+                        Start 3-Month Free Trial
                     </button>
                 </div>
             </div>
 
             <div class="rounded-3xl border-2 border-emerald-600 bg-white p-6 sm:p-8 shadow-2xl relative">
-            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs uppercase tracking-wider">
-                Save $80 Yearly
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-blue-600 text-white font-extrabold text-xs uppercase tracking-wider whitespace-nowrap">
+                3-Mo Free Trial • Save $60 Yearly
             </div>
 
             <div class="text-center space-y-4 pt-2">
                 <h3 class="text-2xl font-black text-slate-900">Yearly Plan</h3>
                 <div class="flex items-baseline justify-center space-x-1">
-                    <span class="text-5xl font-black text-emerald-600">$880</span>
+                    <span class="text-5xl font-black text-emerald-600">$660</span>
                     <span class="text-sm font-bold text-slate-500">/ year</span>
                 </div>
-                <p class="text-xs text-emerald-700 font-extrabold">$960 value with $80 yearly subscription discount.</p>
+                <p class="text-xs text-emerald-700 font-extrabold">First 3 months FREE trial, then $660/year ($720 value with $60 yearly discount).</p>
 
                 <!-- Setup Assistance Note (Clarified) -->
                 <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200/90 text-left space-y-1">
@@ -927,7 +932,7 @@
                 </ul>
 
                 <button onclick="openCheckoutModal('yearly')" class="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition-all cursor-pointer">
-                    Subscribe Yearly - Save $80
+                    Start 3-Month Free Trial (Yearly - Save $60)
                 </button>
             </div>
             </div>
@@ -1032,7 +1037,7 @@
                 <a href="#services" class="hover:text-white transition-colors">Target Practices</a>
                 <a href="#specialties" class="hover:text-white transition-colors">Specialties</a>
                 <a href="#regions" class="hover:text-white transition-colors">Global Coverage</a>
-                <a href="#pricing" class="hover:text-white transition-colors">Pricing ($80/mo)</a>
+                <a href="#pricing" class="hover:text-white transition-colors">Pricing ($60/mo &bull; 3-Mo Free)</a>
                 <a href="#contact" class="hover:text-white transition-colors">Contact</a>
                 <a href="{{ url('/admin/login') }}" class="hover:text-white transition-colors">Subscription Portal</a>
             </div>
@@ -1062,7 +1067,7 @@
             <div class="space-y-1">
                 <img src="{{ asset('images/carelio_logo.svg') }}" alt="CarelioEMR" class="h-8 w-auto mb-1">
                 <h3 class="text-base font-bold text-slate-900">Stripe Subscription Checkout</h3>
-                <p id="selectedPlanSummary" class="text-xs text-slate-500">Plan Rate: $80.00 / month</p>
+                <p id="selectedPlanSummary" class="text-xs text-slate-500">First 3 Months Free Trial • Then $60.00 / month</p>
             </div>
             <button onclick="closeCheckoutModal()" class="p-2 text-slate-400 hover:text-slate-800 rounded-lg">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -1095,13 +1100,13 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Billing cycle">
                 <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-bold text-slate-700 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
                     <input type="radio" name="billing_cycle" value="monthly" class="sr-only" checked onchange="updateBillingCycle('monthly')">
-                    <span class="block text-slate-900">Monthly</span>
-                    <span class="block text-slate-500 mt-1">$80 / month</span>
+                    <span class="block text-slate-900">Monthly (3-Mo Free Trial)</span>
+                    <span class="block text-slate-500 mt-1">$60 / month after trial</span>
                 </label>
                 <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-bold text-slate-700 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
                     <input type="radio" name="billing_cycle" value="yearly" class="sr-only" onchange="updateBillingCycle('yearly')">
-                    <span class="block text-slate-900">Yearly</span>
-                    <span class="block text-emerald-700 mt-1">$880 / year, save $80</span>
+                    <span class="block text-slate-900">Yearly (3-Mo Free Trial)</span>
+                    <span class="block text-emerald-700 mt-1">$660 / year, save $60</span>
                 </label>
             </div>
 
@@ -1139,7 +1144,7 @@
             </div>
 
             <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-blue-600 text-white font-black text-sm shadow-md hover:bg-blue-700 transition-all cursor-pointer">
-                Confirm &amp; Subscribe ($80/month)
+                Start 3-Month Free Trial ($60/mo after)
             </button>
         </form>
 
@@ -1159,8 +1164,8 @@
 
     function getSubmitLabel() {
         return selectedBillingCycle === 'yearly'
-            ? 'Confirm & Subscribe ($880/year - save $80)'
-            : 'Confirm & Subscribe ($80/month)';
+            ? 'Start 3-Month Free Trial ($660/yr after - save $60)'
+            : 'Start 3-Month Free Trial ($60/mo after)';
     }
 
     function updateBillingCycle(cycle) {
@@ -1173,8 +1178,8 @@
         const planSummary = document.getElementById('selectedPlanSummary');
         if (planSummary) {
             planSummary.innerText = selectedBillingCycle === 'yearly'
-                ? 'Plan Rate: $880.00 / year ($80 discount applied)'
-                : 'Plan Rate: $80.00 / month';
+                ? 'First 3 Months Free Trial • Then $660.00 / year ($60 discount applied)'
+                : 'First 3 Months Free Trial • Then $60.00 / month';
         }
 
         const submitBtn = document.getElementById('submitBtn');

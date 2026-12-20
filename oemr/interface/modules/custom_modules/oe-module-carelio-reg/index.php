@@ -35,11 +35,7 @@ if (isset($_POST['action'])) {
     try {
         $action = $_POST['action'];
         $userId = (int)($_SESSION['authUserID'] ?? 1);
-        if ($action === 'register_patient') {
-            if (!$isFrontDesk) { echo json_encode(['success' => false, 'error' => 'Access Denied: Front Desk role required.']); exit; }
-            echo json_encode(RegistrationService::registerPatient($_POST, $userId));
-            exit;
-        } elseif ($action === 'rapid_register') {
+        if ($action === 'rapid_register') {
             if (!$isFrontDesk) { echo json_encode(['success' => false, 'error' => 'Access Denied: Front Desk role required.']); exit; }
             echo json_encode(RegistrationService::rapidRegisterUnknownPatient($_POST, $userId));
             exit;

@@ -108,11 +108,6 @@ $reports = RegistrationService::getRegistrationReports();
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link font-weight-bold" id="tab-register-patient" data-toggle="tab" href="#content-register-patient" role="tab">
-                    <i class="fa fa-user-plus text-primary mr-1"></i> Register Patient
-                </a>
-            </li>
-            <li class="nav-item">
                 <a class="nav-link font-weight-bold" id="tab-duplicate-check" data-toggle="tab" href="#content-duplicate-check" role="tab">
                     <i class="fa fa-search text-warning mr-1"></i> Duplicate Check &amp; Comparison
                 </a>
@@ -206,153 +201,6 @@ $reports = RegistrationService::getRegistrationReports();
                         </tbody>
                     </table>
                 </div>
-            </div>
-
-            <!-- 1b. Unified Front-Desk Patient Registration -->
-            <div class="tab-pane fade" id="content-register-patient" role="tabpanel">
-                <div class="alert alert-light border py-2 mb-3">
-                    <i class="fa fa-id-card text-primary mr-1"></i> <strong>Front-Desk Registration (Role: Front Desk):</strong> Register a patient with demographics, contacts, guardian, language/interpreter need, insurance, and consent. Potential duplicates are flagged automatically before saving.
-                </div>
-                <div id="regDuplicateWarning" class="alert alert-warning border-warning" style="display:none;"></div>
-                <form id="formRegisterPatient">
-                    <input type="hidden" name="action" value="register_patient">
-                    <input type="hidden" name="force_register" id="regForceRegister" value="0">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h6 class="font-weight-bold text-primary border-bottom pb-1">1. Demographics</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">First Name *</label>
-                                    <input type="text" name="fname" class="form-control form-control-sm" required>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Middle Name</label>
-                                    <input type="text" name="mname" class="form-control form-control-sm">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Last Name *</label>
-                                    <input type="text" name="lname" class="form-control form-control-sm" required>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Date of Birth *</label>
-                                    <input type="date" name="DOB" class="form-control form-control-sm" required>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Sex *</label>
-                                    <select name="sex" class="form-control form-control-sm" required>
-                                        <option value="Female">Female</option>
-                                        <option value="Male">Male</option>
-                                        <option value="Unknown">Unknown</option>
-                                    </select>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">National ID (NIC / SS)</label>
-                                    <input type="text" name="ss" class="form-control form-control-sm" placeholder="e.g. LC-19890101">
-                                </div>
-                            </div>
-                            <h6 class="font-weight-bold text-primary border-bottom pb-1 mt-2">2. Contacts &amp; Address</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Mobile Phone</label>
-                                    <input type="text" name="phone_cell" class="form-control form-control-sm" placeholder="+1 758-555-0100">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Home Phone</label>
-                                    <input type="text" name="phone_home" class="form-control form-control-sm">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Email</label>
-                                    <input type="email" name="email" class="form-control form-control-sm">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-6">
-                                    <label class="small font-weight-bold">Street Address</label>
-                                    <input type="text" name="street" class="form-control form-control-sm">
-                                </div>
-                                <div class="form-group col-md-3">
-                                    <label class="small font-weight-bold">City / Community</label>
-                                    <input type="text" name="city" class="form-control form-control-sm" placeholder="Castries">
-                                </div>
-                                <div class="form-group col-md-3">
-                                    <label class="small font-weight-bold">Parish / State</label>
-                                    <input type="text" name="state" class="form-control form-control-sm" placeholder="Castries">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <h6 class="font-weight-bold text-primary border-bottom pb-1">3. Guardian &amp; Language / Interpreter</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Guardian / Emergency Contact</label>
-                                    <input type="text" name="guardian_name" class="form-control form-control-sm" placeholder="Full Name">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Relationship</label>
-                                    <input type="text" name="guardian_relationship" class="form-control form-control-sm" placeholder="Parent / Spouse">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Guardian Phone</label>
-                                    <input type="text" name="phone_contact" class="form-control form-control-sm">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Preferred Language</label>
-                                    <input type="text" name="language" class="form-control form-control-sm" value="English">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Interpreter Needed?</label>
-                                    <select name="interpreter_needed" class="form-control form-control-sm">
-                                        <option value="no">No</option>
-                                        <option value="yes">Yes</option>
-                                        <option value="unknown">Unknown</option>
-                                    </select>
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Interpreter Notes</label>
-                                    <input type="text" name="interpreter" class="form-control form-control-sm" placeholder="e.g. Kwéyòl / French">
-                                </div>
-                            </div>
-                            <h6 class="font-weight-bold text-primary border-bottom pb-1 mt-2">4. Insurance &amp; Initial Consent (Optional)</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-5">
-                                    <label class="small font-weight-bold">Insurer / Plan Name</label>
-                                    <input type="text" name="ins_plan_name" class="form-control form-control-sm" placeholder="e.g. National Health Scheme">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="small font-weight-bold">Policy Number</label>
-                                    <input type="text" name="ins_policy_number" class="form-control form-control-sm">
-                                </div>
-                                <div class="form-group col-md-3">
-                                    <label class="small font-weight-bold">Copay (XCD)</label>
-                                    <input type="text" name="ins_copay" class="form-control form-control-sm" value="0.00">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-6">
-                                    <label class="small font-weight-bold">Consent Signer Name</label>
-                                    <input type="text" name="consent_signer_name" class="form-control form-control-sm" placeholder="Leave blank to capture later">
-                                </div>
-                                <div class="form-group col-md-6">
-                                    <label class="small font-weight-bold">Consent Type</label>
-                                    <select name="consent_type" class="form-control form-control-sm">
-                                        <option value="general_treatment">General Inpatient Treatment</option>
-                                        <option value="financial_guarantee">Financial &amp; Deposit Guarantee</option>
-                                        <option value="hipaa_release">HIPAA / Information Release</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-right mt-2">
-                        <button type="submit" class="btn btn-primary font-weight-bold">
-                            <i class="fa fa-check-circle mr-1"></i> Register Patient (with Duplicate Check)
-                        </button>
-                    </div>
-                </form>
             </div>
 
             <!-- 2. Duplicate Check & Side-by-Side Review -->
@@ -1011,33 +859,6 @@ $reports = RegistrationService::getRegistrationReports();
 
 <script>
 $(document).ready(function() {
-    // 0. Unified Front-Desk Patient Registration with Duplicate Flagging
-    $('#formRegisterPatient').on('submit', function(e) {
-        e.preventDefault();
-        $.post('index.php', $(this).serialize(), function(resp) {
-            if (resp.success) {
-                $('#regDuplicateWarning').hide();
-                $('#regForceRegister').val('0');
-                alert(resp.message);
-                location.reload();
-            } else if (resp.duplicate_warning) {
-                var html = '<strong><i class="fa fa-exclamation-triangle mr-1"></i> ' + resp.error + '</strong><ul class="mb-2 mt-1 small">';
-                resp.matches.forEach(function(m) {
-                    html += '<li><strong>' + m.fname + ' ' + m.lname + '</strong> (PID #' + m.pid + ', DOB: ' + (m.DOB || '—') + ') — ' + m.match_score + '% (' + m.reasons + ')</li>';
-                });
-                html += '</ul><button type="button" class="btn btn-sm btn-danger font-weight-bold" id="btnForceRegisterAnyway">Not a Duplicate — Register Anyway</button>';
-                $('#regDuplicateWarning').html(html).show();
-            } else {
-                alert('Error: ' + resp.error);
-            }
-        }, 'json');
-    });
-
-    $(document).on('click', '#btnForceRegisterAnyway', function() {
-        $('#regForceRegister').val('1');
-        $('#formRegisterPatient').submit();
-    });
-
     // 1. Rapid Register Submit
     $('#formRapidEmergency').on('submit', function(e) {
         e.preventDefault();

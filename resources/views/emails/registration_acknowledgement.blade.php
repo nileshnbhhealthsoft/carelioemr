@@ -58,7 +58,7 @@
                     <tr>
                         <td style="color:#64748b; font-weight:500;">Subscription Plan:</td>
                         <td style="font-weight:900; color:#059669; text-align:right;">
-                            {{ ($subscription->billing_cycle ?? 'monthly') === 'yearly' ? '$880.00 / year (saved $80)' : '$80.00 / month' }}
+                            {{ ($subscription->billing_cycle ?? 'monthly') === 'yearly' ? '$660.00 / year (3-Month Free Trial, saved $60)' : '$60.00 / month (3-Month Free Trial)' }}
                         </td>
                     </tr>
                 </table>

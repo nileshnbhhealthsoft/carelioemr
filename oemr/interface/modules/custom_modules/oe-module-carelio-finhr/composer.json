@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-carelio-finhr",
+    "description": "Carelio Hospital EHR - Module 23 (Spec 18.23): Finance, Payroll, Credentialing & Carelio ERP Integration (FIN/HR)",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\CarelioFinHr\\": "src/"
+        }
+    }
+}

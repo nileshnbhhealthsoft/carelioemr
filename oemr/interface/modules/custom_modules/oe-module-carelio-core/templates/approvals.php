@@ -93,7 +93,7 @@ $approvals = ContentApprovalService::getAll($filterStatus);
                                                 <span class="badge badge-secondary px-2 py-1"><i class="fa fa-pencil mr-1"></i>Draft</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td><small><?php echo htmlspecialchars(trim(($item['author_fname'] ?? '') . ' ' . ($item['author_lname'] ?? 'Dr. Richard Burt'))); ?></small></td>
+                                        <td><small><?php echo htmlspecialchars(trim(($item['author_fname'] ?? '') . ' ' . ($item['author_lname'] ?? '')) ?: 'System'); ?></small></td>
                                         <td>
                                             <?php if (!empty($item['approved_at'])): ?>
                                                 <small class="text-success font-weight-bold">
