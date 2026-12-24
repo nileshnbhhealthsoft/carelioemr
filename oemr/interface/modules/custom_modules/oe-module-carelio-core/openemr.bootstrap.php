@@ -54,7 +54,7 @@ function oe_module_carelio_core_add_menu_item(MenuEvent $event): MenuEvent
     $subLocations->requirement = 0;
     $subLocations->target = 'hms_loc';
     $subLocations->menu_id = 'hms_loc';
-    $subLocations->label = function_exists('xlt') ? xlt("Ward & Bed Hierarchy") : "Ward & Bed Hierarchy";
+    $subLocations->label = function_exists('xl') ? xl("Ward & Bed Hierarchy") : "Ward & Bed Hierarchy";
     $subLocations->url = $basePath . "/index.php?page=locations";
     $subLocations->children = [];
     $subLocations->acl_req = ["patients", "demo"];
@@ -63,7 +63,7 @@ function oe_module_carelio_core_add_menu_item(MenuEvent $event): MenuEvent
     $subConfig->requirement = 0;
     $subConfig->target = 'hms_cfg';
     $subConfig->menu_id = 'hms_cfg';
-    $subConfig->label = function_exists('xlt') ? xlt("Hospital Setup (Saint Lucia)") : "Hospital Setup (Saint Lucia)";
+    $subConfig->label = function_exists('xl') ? xl("Hospital Setup (Saint Lucia)") : "Hospital Setup (Saint Lucia)";
     $subConfig->url = $basePath . "/index.php?page=config";
     $subConfig->children = [];
     $subConfig->acl_req = ["patients", "demo"];
@@ -72,7 +72,7 @@ function oe_module_carelio_core_add_menu_item(MenuEvent $event): MenuEvent
     $topHms = new stdClass();
     $topHms->requirement = 0;
     $topHms->menu_id = 'mod_carelio_hms';
-    $topHms->label = function_exists('xlt') ? xlt("Hospital Management (HMS)") : "Hospital Management (HMS)";
+    $topHms->label = function_exists('xl') ? xl("Hospital Management (HMS)") : "Hospital Management (HMS)";
     $topHms->children = [$subLocations, $subConfig];
     $topHms->acl_req = [];
 

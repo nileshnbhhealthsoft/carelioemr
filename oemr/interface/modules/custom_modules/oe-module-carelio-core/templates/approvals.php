@@ -16,7 +16,7 @@ $approvals = ContentApprovalService::getAll($filterStatus);
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
                 <div>
                     <h5 class="mb-0 text-dark"><i class="fa fa-stethoscope text-primary mr-2"></i>Medical Director Clinical Content Approval Queue</h5>
-                    <small class="text-muted">Clinical governance gate (<code>hms_content_approval</code>). Forms, order sets, and alert rules remain locked in DRAFT until signed off by the Medical Director.</small>
+                    <small class="text-muted">Clinical governance gate. Forms, order sets, and alert rules remain locked in DRAFT until signed off by the Medical Director.</small>
                 </div>
                 <div>
                     <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalNewContent">

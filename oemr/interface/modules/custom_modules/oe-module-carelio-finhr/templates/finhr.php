@@ -11,7 +11,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-user-md mr-1"></i>Register / Renew Practitioner Licence (<code>hms_staff_credential</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-user-md mr-1"></i>Register / Renew Practitioner Licence</div>
                     <div class="card-body">
                         <form id="finhrCredForm">
                             <div class="form-row">
@@ -97,7 +97,7 @@
             </div>
 
             <div class="col-md-7 mb-3">
-                <h6>Nursing Shift Roster (<code>hms_roster_shift</code>)</h6>
+                <h6>Nursing Shift Roster</h6>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Date</th><th>Shift</th><th>Ward</th><th>Staff</th><th>Role</th><th>Hours</th></tr></thead>
                     <tbody>
@@ -124,7 +124,7 @@
         <div class="row">
             <div class="col-md-4 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Run Payroll from Shift Hours (<code>hms_payroll_run</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Run Payroll from Shift Hours</div>
                     <div class="card-body">
                         <form id="finhrPayrollForm">
                             <div class="mb-2"><label class="small">Period Start</label><input type="date" name="period_start" class="form-control form-control-sm" value="<?= date('Y-m-01') ?>"></div>
@@ -162,7 +162,7 @@
     <!-- TAB 4: Carelio ERP Bridge & Reports -->
     <div class="tab-pane fade" id="finhr-tab-erp" role="tabpanel">
         <div class="card mb-4">
-            <div class="card-header bg-light font-weight-bold"><i class="fa fa-cloud-upload-alt mr-1 text-primary"></i>Sync HMS Financial &amp; HR Batches to Carelio ERP (<code>hms_erp_export</code>)</div>
+            <div class="card-header bg-light font-weight-bold"><i class="fa fa-cloud-upload-alt mr-1 text-primary"></i>Sync HMS Financial &amp; HR Batches to Carelio ERP</div>
             <div class="card-body">
                 <button type="button" class="btn btn-sm btn-primary mr-2 btn-erp-sync" data-type="BILLING_CHARGES"><i class="fa fa-file-invoice-dollar mr-1"></i>Sync BILL Charges to ERP</button>
                 <button type="button" class="btn btn-sm btn-warning mr-2 btn-erp-sync" data-type="INV_PAYABLES"><i class="fa fa-boxes mr-1"></i>Sync INV Payables to ERP</button>

@@ -17,7 +17,7 @@ $restrictedRecords = PrivacySensitivityService::getRestrictedRecords();
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
                 <div>
                     <h5 class="mb-0 text-dark"><i class="fa fa-unlock-alt text-danger mr-2"></i>24-Hour Break-Glass Review Queue</h5>
-                    <small class="text-muted">Mandatory privacy compliance (<code>hms_breakglass_log</code>). All emergency chart overrides must be reviewed within 24 hours.</small>
+                    <small class="text-muted">Mandatory privacy compliance. All emergency chart overrides must be reviewed within 24 hours.</small>
                 </div>
                 <div>
                     <button class="btn btn-outline-danger btn-sm" data-toggle="modal" data-target="#modalSimulateBreakGlass">
@@ -106,7 +106,7 @@ $restrictedRecords = PrivacySensitivityService::getRestrictedRecords();
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
                 <div>
                     <h5 class="mb-0 text-dark"><i class="fa fa-lock text-primary mr-2"></i>5-Tier Sensitivity Flags</h5>
-                    <small class="text-muted">High-privacy chart restrictions (<code>hms_restricted_record</code>).</small>
+                    <small class="text-muted">High-privacy chart restrictions.</small>
                 </div>
                 <div>
                     <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalFlagPatient">
@@ -214,7 +214,7 @@ $restrictedRecords = PrivacySensitivityService::getRestrictedRecords();
                 <input type="hidden" name="action" value="trigger_breakglass">
                 <div class="modal-body">
                     <div class="alert alert-warning">
-                        <i class="fa fa-exclamation-triangle mr-1"></i> <strong>Legal Warning:</strong> You are accessing a protected hospital chart. Your identity, timestamp, and clinical justification will be permanently logged in <code>hms_breakglass_log</code> and reviewed by the Privacy Officer within 24 hours.
+                        <i class="fa fa-exclamation-triangle mr-1"></i> <strong>Legal Warning:</strong> You are accessing a protected hospital chart. Your identity, timestamp, and clinical justification will be permanently logged and reviewed by the Privacy Officer within 24 hours.
                     </div>
                     <div class="form-group">
                         <label><strong>Target Patient PID *</strong></label>

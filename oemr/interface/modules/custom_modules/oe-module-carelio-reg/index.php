@@ -19,11 +19,14 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioCore\Services\RegistrationService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isFrontDesk = $isAdmin || AclMain::aclCheckCore('patients', 'demo') || AclMain::aclCheckCore('patients', 'appt');
 $isMedicalRecords = $isAdmin || AclMain::aclCheckCore('patients', 'med');
 $isBilling = $isAdmin || AclMain::aclCheckCore('acct', 'bill') || AclMain::aclCheckCore('acct', 'rep');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 
 if (!$isFrontDesk && !$isMedicalRecords && !$isBilling) {
     echo "<h3>Access Denied: Registration permissions required.</h3>";
@@ -52,7 +55,8 @@ if (isset($_POST['action'])) {
             exit;
         } elseif ($action === 'get_patient_profile') {
             $res = RegistrationService::getPatientProfile((int)$_POST['pid']);
-            echo json_encode(['success' => ($res !== null), 'patient' => $res]);
+            $json = json_encode(['success' => ($res !== null), 'patient' => $res], JSON_INVALID_UTF8_SUBSTITUTE);
+            echo $json !== false ? $json : json_encode(['success' => false, 'error' => json_last_error_msg()]);
             exit;
         } elseif ($action === 'merge_patients') {
             if (!$isMedicalRecords) { echo json_encode(['success' => false, 'error' => 'Access Denied: Medical Records role required.']); exit; }
@@ -68,7 +72,8 @@ if (isset($_POST['action'])) {
             exit;
         } elseif ($action === 'get_insurance') {
             if (!$isBilling && !$isFrontDesk) { echo json_encode(['success' => false, 'error' => 'Access Denied.']); exit; }
-            echo json_encode(['success' => true, 'insurance' => RegistrationService::getInsuranceVerification((int)$_POST['pid'])]);
+            $json = json_encode(['success' => true, 'insurance' => RegistrationService::getInsuranceVerification((int)$_POST['pid'])], JSON_INVALID_UTF8_SUBSTITUTE);
+            echo $json !== false ? $json : json_encode(['success' => false, 'error' => json_last_error_msg()]);
             exit;
         }
     } catch (\Throwable $e) {
@@ -96,10 +101,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-user-plus mr-2"></i>Carelio Hospital EHR — Registration &amp; MPI (Module 2: REG)</h4>
                 <p class="mb-0 text-white-50">Rapid Emergency Registration, Duplicate Detection, Merge/Unmerge Audit &amp; Deposits</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/registration.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

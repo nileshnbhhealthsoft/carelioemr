@@ -33,7 +33,7 @@ function oe_module_carelio_bill_add_menu_item(MenuEvent $event): MenuEvent
     $item->requirement = 0;
     $item->target = 'hms_bill_mod';
     $item->menu_id = 'hms_bill_mod';
-    $item->label = function_exists('xlt') ? xlt("Hospital Billing (BILL)") : "Hospital Billing (BILL)";
+    $item->label = function_exists('xl') ? xl("Hospital Billing (BILL)") : "Hospital Billing (BILL)";
     $item->url = "/interface/modules/custom_modules/oe-module-carelio-bill/index.php";
     $item->children = [];
     $item->acl_req = ["acct", "bill"];
@@ -54,7 +54,7 @@ function oe_module_carelio_bill_add_menu_item(MenuEvent $event): MenuEvent
     $topHms = new stdClass();
     $topHms->requirement = 0;
     $topHms->menu_id = 'mod_carelio_hms';
-    $topHms->label = function_exists('xlt') ? xlt("Hospital Management (HMS)") : "Hospital Management (HMS)";
+    $topHms->label = function_exists('xl') ? xl("Hospital Management (HMS)") : "Hospital Management (HMS)";
     $topHms->children = [$item];
     $topHms->acl_req = [];
 

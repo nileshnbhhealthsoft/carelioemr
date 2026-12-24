@@ -125,7 +125,53 @@ class RisService
                 [$k, $v]
             );
         }
-        return ['success' => true, 'message' => 'Orthanc & OHIF configuration saved.'];
+        return ['success' => true, 'message' => 'PACS & Viewer configuration saved.'];
+    }
+
+    public static function getStudyDescriptions(): array
+    {
+        $defaults = [
+            'Chest X-Ray PA/AP',
+            'Chest X-Ray Portable',
+            'Abdominal X-Ray',
+            'Extremity / Bone X-Ray',
+            'CT Brain (Non-Contrast)',
+            'CT Chest (Contrast)',
+            'CT Abdomen & Pelvis',
+            'MRI Brain',
+            'MRI Lumbar Spine',
+            'Ultrasound Abdomen',
+            'Ultrasound Obstetric / Pelvic',
+            'Echocardiogram',
+            'Fluoroscopy / Angiography',
+        ];
+        $row = sqlQuery("SELECT `config_value` FROM `hms_install_config` WHERE `config_key` = 'ris_custom_studies' LIMIT 1");
+        $custom = [];
+        if (!empty($row['config_value'])) {
+            $decoded = json_decode((string)$row['config_value'], true);
+            if (is_array($decoded)) {
+                $custom = $decoded;
+            }
+        }
+        return array_values(array_unique(array_merge($defaults, $custom)));
+    }
+
+    public static function addStudyDescription(string $studyName): array
+    {
+        $studyName = trim($studyName);
+        if ($studyName === '') {
+            return ['success' => false, 'error' => 'Study Description cannot be empty.'];
+        }
+        $list = self::getStudyDescriptions();
+        if (!in_array($studyName, $list, true)) {
+            $list[] = $studyName;
+            sqlStatement(
+                "INSERT INTO `hms_install_config` (`config_key`, `config_value`, `category`) VALUES ('ris_custom_studies', ?, 'ris')
+                 ON DUPLICATE KEY UPDATE `config_value` = VALUES(`config_value`)",
+                [json_encode($list)]
+            );
+        }
+        return ['success' => true, 'study' => $studyName, 'message' => "Study '$studyName' added to dropdown."];
     }
 
     public static function sendToWorklist(array $data, int $userId): array

@@ -24,9 +24,12 @@ use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioCore\Services\ClinicalDocumentationService;
 use OpenEMR\Modules\CarelioCore\Services\ContentApprovalService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isClinician = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'med');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 
 if (!$isClinician) {
     echo "<h3>Access Denied: Clinician permissions required.</h3>";
@@ -78,10 +81,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-stethoscope mr-2"></i>Carelio Hospital EHR — Clinical Governance &amp; CLN Reports (Module 4)</h4>
                 <p class="mb-0 text-white-50">Specialty LBF Templates, Medical Director Sign-Off &amp; CLN Reports</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/clinical.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

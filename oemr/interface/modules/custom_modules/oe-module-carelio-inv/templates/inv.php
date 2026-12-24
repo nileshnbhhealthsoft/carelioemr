@@ -52,7 +52,7 @@
             </div>
         </div>
 
-        <h6>Stock by Store &amp; Ward (<code>hms_stock_level</code>)</h6>
+        <h6>Stock by Store &amp; Ward</h6>
         <div class="table-responsive">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Store / Ward</th><th>Item</th><th>Category</th><th>Batch</th><th>Expiry</th><th>On Hand</th><th>Reorder Point</th></tr></thead>
@@ -78,7 +78,7 @@
         <div class="row">
             <div class="col-md-4 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Raise Ward Requisition (<code>hms_requisition</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Raise Ward Requisition</div>
                     <div class="card-body">
                         <form id="invReqForm">
                             <div class="mb-2"><label class="small">Requesting Ward *</label>
@@ -135,7 +135,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-file-invoice mr-1"></i>Create Purchase Order (<code>hms_purchase_order</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-file-invoice mr-1"></i>Create Purchase Order</div>
                     <div class="card-body">
                         <form id="invPoForm">
                             <div class="mb-2"><label class="small">Vendor *</label>
@@ -195,7 +195,7 @@
             </div>
         </div>
 
-        <h6>Recent Goods Receipts (<code>hms_goods_receipt</code>)</h6>
+        <h6>Recent Goods Receipts</h6>
         <table class="table table-sm table-bordered bg-white">
             <thead class="thead-light"><tr><th>Receipt UUID</th><th>Vendor</th><th>Item</th><th>Qty</th><th>Batch / Expiry</th><th>Received At</th></tr></thead>
             <tbody>
@@ -220,7 +220,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Add / Update Consumable Item (<code>hms_item</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Add / Update Consumable Item</div>
                     <div class="card-body">
                         <form id="invItemForm">
                             <div class="form-row">
@@ -238,7 +238,7 @@
                 </div>
             </div>
             <div class="col-md-7 mb-3">
-                <h6>Stock Movement Audit Ledger (<code>hms_stock_movement</code>)</h6>
+                <h6>Stock Movement Audit Ledger</h6>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Time</th><th>Type</th><th>Item</th><th>Delta</th><th>Notes</th></tr></thead>
                     <tbody>

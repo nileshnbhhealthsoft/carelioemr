@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <h6>Active &amp; Historical Diet Orders (<code>hms_diet_order</code>)</h6>
+        <h6>Active &amp; Historical Diet Orders</h6>
         <table class="table table-sm table-bordered bg-white">
             <thead class="thead-light"><tr><th>Patient</th><th>Diet</th><th>Texture</th><th>Allergies</th><th>Supplements</th><th>Flags</th><th>Status</th></tr></thead>
             <tbody>
@@ -113,7 +113,7 @@
         <div class="row">
             <div class="col-md-5 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-notes-medical mr-1"></i>Nutrition Risk Screening (<code>hms_nutrition_screen</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-notes-medical mr-1"></i>Nutrition Risk Screening</div>
                     <div class="card-body">
                         <form id="dietScreenForm">
                             <div class="form-row">
@@ -157,7 +157,7 @@
 
     <!-- TAB 4: DIET Reports -->
     <div class="tab-pane fade" id="diet-tab-rpt" role="tabpanel">
-        <h6>Kitchen Diet Census Summary (<code>hms_diet_census_view</code>)</h6>
+        <h6>Kitchen Diet Census Summary</h6>
         <table class="table table-sm table-bordered bg-white">
             <thead class="thead-light"><tr><th>Diet Type</th><th>Texture</th><th>Active Patients</th><th>With Allergies</th><th>With Supplements</th></tr></thead>
             <tbody>

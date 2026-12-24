@@ -27,6 +27,7 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioQa\Services\QaService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $canAccess = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'demo');
@@ -37,7 +38,8 @@ if (!$canAccess) {
 }
 
 $userId = (int)($_SESSION['authUserID'] ?? 1);
-$selectedPid = (int)($_GET['pid'] ?? 0);
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 QaService::ensureSchemaAndDefaults();
 
 if (isset($_POST['action'])) {
@@ -87,7 +89,7 @@ $audits = QaService::getAuditChecks();
 $complaints = QaService::getComplaints();
 $policies = QaService::getPolicies();
 $reports = QaService::getQaReports();
-$patients = QaService::getPatients();
+$patients = PatientContextService::getCompactPatientList($selectedPid, 25);
 ?>
 <!DOCTYPE html>
 <html>
@@ -115,7 +117,9 @@ $patients = QaService::getPatients();
             </div>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/qa.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

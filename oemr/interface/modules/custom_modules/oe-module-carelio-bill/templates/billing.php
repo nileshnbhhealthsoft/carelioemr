@@ -111,7 +111,7 @@ $freshUuid2 = BillingService::generateUuidV4();
                             </div>
                             <small class="text-muted">Submitting twice with the same UUID is automatically blocked.</small>
                         </div>
-                        <button type="submit" class="btn btn-success btn-sm btn-block"><i class="fa fa-check mr-1"></i> Post Charge to OpenEMR Billing</button>
+                        <button type="submit" class="btn btn-success btn-sm btn-block"><i class="fa fa-check mr-1"></i> Post Charge to Patient Billing</button>
                     </form>
                 </div>
 
@@ -285,7 +285,7 @@ $freshUuid2 = BillingService::generateUuidV4();
     <!-- TAB 4: DEDUPLICATION LEDGER -->
     <div class="tab-pane fade" id="bill-ledger" role="tabpanel">
         <div class="card shadow-sm p-3">
-            <h5 class="mb-3"><i class="fa fa-shield text-success mr-1"></i> Charge Deduplication Ledger (<code>hms_charge_event</code>)</h5>
+            <h5 class="mb-3"><i class="fa fa-shield text-success mr-1"></i> Charge Deduplication Ledger</h5>
             <table class="table table-sm table-hover">
                 <thead class="thead-light"><tr><th>Charge UUID</th><th>Patient</th><th>Encounter</th><th>Type</th><th>Description</th><th>Amount</th><th>Billing #</th><th>Time</th></tr></thead>
                 <tbody>

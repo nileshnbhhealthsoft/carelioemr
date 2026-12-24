@@ -27,6 +27,7 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioObs\Services\ObsService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $canAccess = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'demo');
@@ -37,7 +38,8 @@ if (!$canAccess) {
 }
 
 $userId = (int)($_SESSION['authUserID'] ?? 1);
-$selectedPid = (int)($_GET['pid'] ?? 0);
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 ObsService::ensureSchemaAndDefaults();
 
 if (isset($_GET['export']) && $_GET['export'] === 'birth_json') {
@@ -94,7 +96,7 @@ $deliveries = ObsService::getDeliveries();
 $newborns = ObsService::getNewborns();
 $apgars = ObsService::getApgarScores();
 $reports = ObsService::getObsReports();
-$patients = ObsService::getPatients();
+$patients = PatientContextService::getCompactPatientList($selectedPid, 25);
 ?>
 <!DOCTYPE html>
 <html>
@@ -122,7 +124,9 @@ $patients = ObsService::getPatients();
             </div>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/obs.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

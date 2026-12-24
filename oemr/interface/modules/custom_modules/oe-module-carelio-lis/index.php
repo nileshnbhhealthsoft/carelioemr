@@ -29,6 +29,7 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioLis\Services\LisService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isLis = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'med');
@@ -39,6 +40,8 @@ if (!$isLis) {
 }
 
 $userId = (int)($_SESSION['authUserID'] ?? 1);
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 LisService::ensureSchemaAndDefaults();
 
 if (isset($_POST['action'])) {
@@ -89,7 +92,9 @@ if (isset($_POST['action'])) {
             <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenELIS Global</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/lis.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

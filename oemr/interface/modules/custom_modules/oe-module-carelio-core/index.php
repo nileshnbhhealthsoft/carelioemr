@@ -143,7 +143,7 @@ $page = $_GET['page'] ?? 'locations';
                 <p class="mb-0 text-white-50">Inpatient Architecture, Ward & Bed Hierarchy, Module Registry & Governance (Specification Baseline)</p>
             </div>
             <div>
-                <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1 Baseline</span>
+                <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
             </div>
         </div>
 
@@ -307,7 +307,7 @@ $page = $_GET['page'] ?? 'locations';
                                 <tr><td><strong>Timezone:</strong></td><td>America/St_Lucia (UTC -4)</td></tr>
                                 <tr><td><strong>Language:</strong></td><td>English (Saint Lucia)</td></tr>
                                 <tr><td><strong>Demographics Synced:</strong></td><td>10 Districts & 368 Communities</td></tr>
-                                <tr><td><strong>Patient Source of Truth:</strong></td><td>OpenEMR (<code>patient_data.pid</code>, <code>pubpid</code>)</td></tr>
+                                <tr><td><strong>Patient Source of Truth:</strong></td><td>Master Patient Index (<code>patient_data.pid</code>, <code>pubpid</code>)</td></tr>
                             </table>
                         </div>
                     </div>
@@ -317,7 +317,7 @@ $page = $_GET['page'] ?? 'locations';
                             <p class="text-muted mb-3">Enforced architectural rules.</p>
                             <ul class="list-group list-group-flush">
                                 <li class="list-group-item"><strong>Table Prefix:</strong> Strictly <code>hms_</code> on all new tables.</li>
-                                <li class="list-group-item"><strong>Core Integrity:</strong> Zero modification to OpenEMR 8.4 core files.</li>
+                                <li class="list-group-item"><strong>Core Integrity:</strong> Zero modification to core platform files.</li>
                                 <li class="list-group-item"><strong>Isolation:</strong> Single-tenant database per hospital.</li>
                                 <li class="list-group-item"><strong>Break-Glass:</strong> 24-hour review audit queue enabled.</li>
                             </ul>
