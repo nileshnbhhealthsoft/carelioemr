@@ -11,7 +11,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Register Pregnancy Episode (<code>hms_pregnancy</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Register Pregnancy Episode</div>
                     <div class="card-body">
                         <form id="obsPregForm">
                             <div class="mb-2"><label class="small">Mother Patient *</label>
@@ -37,7 +37,7 @@
 
             <div class="col-md-7 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-stethoscope mr-1"></i>Record Antenatal Clinic Visit (<code>hms_antenatal_visit</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-stethoscope mr-1"></i>Record Antenatal Clinic Visit</div>
                     <div class="card-body">
                         <form id="obsVisitForm">
                             <div class="form-row">
@@ -72,7 +72,7 @@
         <div class="row mb-4">
             <div class="col-md-7 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-chart-area mr-1 text-danger"></i>Electronic Labor Partogram Entry (<code>hms_partogram_entry</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-chart-area mr-1 text-danger"></i>Electronic Labor Partogram Entry</div>
                     <div class="card-body">
                         <form id="obsPartoForm">
                             <div class="form-row">
@@ -98,7 +98,7 @@
 
             <div class="col-md-5 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-baby-carriage mr-1"></i>Record Delivery (<code>hms_delivery</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-baby-carriage mr-1"></i>Record Delivery</div>
                     <div class="card-body">
                         <form id="obsDeliveryForm">
                             <div class="mb-2"><label class="small">Pregnancy *</label>
@@ -168,7 +168,7 @@
 
             <div class="col-md-6 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-star-half-alt mr-1"></i>Neonatal APGAR Score (<code>hms_apgar</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-star-half-alt mr-1"></i>Neonatal APGAR Score</div>
                     <div class="card-body">
                         <form id="obsApgarForm">
                             <div class="form-row">

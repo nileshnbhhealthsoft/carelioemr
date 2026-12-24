@@ -184,7 +184,7 @@ $selectedEnc = (int)($_GET['encounter'] ?? ($encounters[0]['encounter'] ?? 0));
             </div>
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-shield mr-1"></i> Legal Medical Records Disclosure Log (<code>hms_release_log</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-shield mr-1"></i> Legal Medical Records Disclosure Log</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>Date</th><th>Patient</th><th>Requestor</th><th>Auth Doc</th><th>Summary</th><th>Released By</th></tr></thead>
                         <tbody>

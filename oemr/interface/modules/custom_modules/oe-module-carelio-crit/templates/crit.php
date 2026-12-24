@@ -19,7 +19,7 @@
         </form>
 
         <div class="card mb-4">
-            <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1 text-warning"></i>Record Manual Flowsheet Observation (<code>hms_flowsheet_row</code>)</div>
+            <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1 text-warning"></i>Record Manual Flowsheet Observation</div>
             <div class="card-body">
                 <form id="critFlowForm" class="form-row align-items-end">
                     <div class="col-md-3 mb-2">
@@ -82,7 +82,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-link mr-1"></i>Bind ICU Device to Bed (<code>hms_device_assignment</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-link mr-1"></i>Bind ICU Device to Bed</div>
                     <div class="card-body">
                         <form id="critAssignForm">
                             <div class="mb-2"><label class="small">Bed</label>
@@ -115,7 +115,7 @@
 
             <div class="col-md-7 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-satellite-dish mr-1"></i>Ingest Device Telemetry &amp; Nurse Validation (<code>hms_device_reading</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-satellite-dish mr-1"></i>Ingest Device Telemetry &amp; Nurse Validation</div>
                     <div class="card-body">
                         <form id="critIngestForm" class="mb-3">
                             <div class="form-row">
@@ -170,7 +170,7 @@
         <div class="row">
             <div class="col-md-5 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-tint mr-1 text-primary"></i>Record Shift Fluid Balance (<code>hms_fluid_balance</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-tint mr-1 text-primary"></i>Record Shift Fluid Balance</div>
                     <div class="card-body">
                         <form id="critFluidForm">
                             <div class="mb-2"><label class="small">Patient *</label>
@@ -220,7 +220,7 @@
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Record Severity Score (<code>hms_severity_score</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Record Severity Score</div>
                     <div class="card-body">
                         <form id="critScoreForm">
                             <div class="mb-2"><label class="small">Patient *</label>

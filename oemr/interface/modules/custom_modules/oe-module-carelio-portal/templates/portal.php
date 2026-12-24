@@ -11,7 +11,7 @@
         <div class="row mb-4">
             <div class="col-md-5 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-clock mr-1"></i>Add / Update Share Delay Rule (<code>hms_portal_share_rule</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-clock mr-1"></i>Add / Update Share Delay Rule</div>
                     <div class="card-body">
                         <form id="portalRuleForm">
                             <div class="form-row">
@@ -92,7 +92,7 @@
             </div>
         </div>
 
-        <h6>Configured Share Delay Rules (<code>hms_portal_share_rule</code>)</h6>
+        <h6>Configured Share Delay Rules</h6>
         <div class="table-responsive mb-4">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Code</th><th>Category</th><th>Tag</th><th>Delay (Hours)</th><th>Provider Review</th><th>Description</th></tr></thead>
@@ -111,7 +111,7 @@
             </table>
         </div>
 
-        <h6>Portal Release Queue (<code>hms_portal_release_queue</code>)</h6>
+        <h6>Portal Release Queue</h6>
         <div class="table-responsive">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Patient</th><th>Category</th><th>Item</th><th>Rule</th><th>Available At</th><th>Status</th><th>Action</th></tr></thead>
@@ -191,7 +191,7 @@
             </div>
 
             <div class="col-md-7 mb-3">
-                <h6>Recorded Post-Discharge Survey Responses (<code>hms_survey_response</code>)</h6>
+                <h6>Recorded Post-Discharge Survey Responses</h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered bg-white">
                         <thead class="thead-light"><tr><th>Patient</th><th>Encounter</th><th>Survey</th><th>Score</th><th>Submitted</th></tr></thead>
@@ -231,7 +231,7 @@
                                 <span class="badge badge-secondary">Available in custom_modules/oe-module-comlink-telehealth</span>
                             <?php endif; ?>
                         </p>
-                        <p class="small text-muted mb-2">OpenEMR Portal Messages (<code>onsite_messages</code>): <strong><?= (int)$settingsStatus['onsite_messages'] ?></strong></p>
+                        <p class="small text-muted mb-2">OpenEMR Portal Messages: <strong><?= (int)$settingsStatus['onsite_messages'] ?></strong></p>
                         <p class="small text-muted mb-0">FHIR R4 API Endpoint: <code><?= htmlspecialchars(($GLOBALS['webroot'] ?? '/carelioemr/oemr') . '/apis/default/fhir/metadata') ?></code></p>
                     </div>
                 </div>

@@ -88,7 +88,7 @@
             $grouped[$w][] = $b;
         }
         if (empty($grouped)): ?>
-            <div class="alert alert-info">No beds found in <code>hms_location</code>. Add beds in <strong>CORE → Location Hierarchy</strong> to populate the Ward Bed Board.</div>
+            <div class="alert alert-info">No beds found. Add beds in <strong>CORE → Location Hierarchy</strong> to populate the Ward Bed Board.</div>
         <?php else: foreach ($grouped as $wardName => $wardBeds): ?>
             <h6 class="font-weight-bold text-dark border-bottom pb-1 mb-2"><i class="fa fa-hospital mr-1"></i><?= htmlspecialchars($wardName) ?> (<?= count($wardBeds) ?> beds)</h6>
             <div class="row mb-4">
@@ -165,7 +165,7 @@
                 </div>
             </div>
             <div class="col-md-8 mb-3">
-                <h6>Pending Admission Requests (<code>hms_admission_request</code>)</h6>
+                <h6>Pending Admission Requests</h6>
                 <table class="table table-sm table-bordered bg-white mb-4">
                     <thead class="thead-light"><tr><th>Patient</th><th>Care Level</th><th>Priority</th><th>Specialty</th><th>Requested At</th></tr></thead>
                     <tbody>
@@ -183,7 +183,7 @@
                     </tbody>
                 </table>
 
-                <h6>Active ED Boarding Clocks (<code>hms_boarding_clock</code>)</h6>
+                <h6>Active ED Boarding Clocks</h6>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Patient</th><th>Encounter</th><th>Decision Time</th><th>Minutes Boarded</th><th>Escalation</th></tr></thead>
                     <tbody>
@@ -209,7 +209,7 @@
         <div class="row mb-4">
             <div class="col-md-6 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-broom mr-1"></i>Housekeeping Cleaning Queue (<code>hms_task</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-broom mr-1"></i>Housekeeping Cleaning Queue</div>
                     <div class="card-body p-2">
                         <table class="table table-sm table-bordered mb-0">
                             <thead class="thead-light"><tr><th>Bed</th><th>Task</th><th>Status</th><th>Action</th></tr></thead>
@@ -268,7 +268,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-biohazard mr-1 text-danger"></i>Infection Isolation Flags (<code>hms_isolation_flag</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-biohazard mr-1 text-danger"></i>Infection Isolation Flags</div>
                     <div class="card-body">
                         <form id="adtIsoForm" class="form-row align-items-end mb-2">
                             <div class="col-md-4 mb-2"><label class="small">Patient</label>
@@ -295,7 +295,7 @@
 
             <div class="col-md-6 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-user-nurse mr-1"></i>Staffed Bed Capacity Cap (<code>hms_staffed_bed</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-user-nurse mr-1"></i>Staffed Bed Capacity Cap</div>
                     <div class="card-body">
                         <form id="adtStaffForm" class="form-row align-items-end mb-2">
                             <div class="col-md-4 mb-2"><label class="small">Ward</label>
@@ -344,7 +344,7 @@
             </table>
         </div>
 
-        <h6 class="no-print">Legal Movement Ledger (<code>hms_movement_event</code>)</h6>
+        <h6 class="no-print">Legal Movement Ledger</h6>
         <div class="table-responsive no-print">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Time</th><th>Type</th><th>Patient</th><th>From Bed</th><th>To Bed</th><th>Reason</th><th>Active</th></tr></thead>

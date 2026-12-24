@@ -30,7 +30,7 @@ $analysedCount = count(array_filter($accessions, fn($a) => $a['status'] === 'ANA
         <div class="card shadow-sm p-3 bg-white">
             <h6 class="text-muted text-uppercase mb-1" style="font-size: 11px;">Analysed Results</h6>
             <h3 class="mb-0 font-weight-bold text-success"><?php echo $analysedCount; ?></h3>
-            <small class="text-muted">Posted to OpenEMR charts</small>
+            <small class="text-muted">Posted to patient charts</small>
         </div>
     </div>
     <div class="col-md-3">
@@ -119,7 +119,7 @@ $analysedCount = count(array_filter($accessions, fn($a) => $a['status'] === 'ANA
 
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-flask mr-1"></i> Specimen Chain-of-Custody (<code>hms_lis_accession</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-flask mr-1"></i> Specimen Chain-of-Custody</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>Barcode</th><th>Patient</th><th>Test &amp; Tube</th><th>Status</th><th>Actions</th></tr></thead>
                         <tbody>
@@ -188,7 +188,7 @@ $analysedCount = count(array_filter($accessions, fn($a) => $a['status'] === 'ANA
             <div class="col-md-7">
                 <div class="card shadow-sm p-3">
                     <h5 class="mb-2"><i class="fa fa-info-circle mr-1"></i> Reference &amp; Panic Thresholds</h5>
-                    <p class="small text-muted">Results posted here are written to OpenEMR <code>procedure_report</code> &amp; <code>procedure_result</code> and evaluated by Module 5 (CPOE) panic rules (e.g., Potassium &lt; 2.8 or &gt; 6.5 mmol/L, Glucose &lt; 2.5 or &gt; 25.0 mmol/L, Hemoglobin &lt; 6.5 or &gt; 20.0 g/dL).</p>
+                    <p class="small text-muted">Results posted here are written to patient lab records (<code>procedure_report</code> &amp; <code>procedure_result</code>) and evaluated by Module 5 (CPOE) panic rules (e.g., Potassium &lt; 2.8 or &gt; 6.5 mmol/L, Glucose &lt; 2.5 or &gt; 25.0 mmol/L, Hemoglobin &lt; 6.5 or &gt; 20.0 g/dL).</p>
                 </div>
             </div>
         </div>
@@ -222,7 +222,7 @@ $analysedCount = count(array_filter($accessions, fn($a) => $a['status'] === 'ANA
             </div>
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-exchange mr-1"></i> OpenEMR &harr; OpenELIS Test Map (<code>hms_test_map</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-exchange mr-1"></i> OpenEMR &harr; OpenELIS Test Map</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>LOINC</th><th>OpenELIS ID</th><th>Test Name</th><th>Specimen / Tube</th><th>Range</th></tr></thead>
                         <tbody>

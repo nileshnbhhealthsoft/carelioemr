@@ -51,19 +51,19 @@ $selectedPid = (int)($_GET['pid'] ?? ($patients[0]['pid'] ?? 0));
 <div id="risAlertBox" class="alert d-none mb-3" role="alert"></div>
 
 <ul class="nav nav-tabs mb-3" id="risTabs" role="tablist">
-    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#ris-worklist" role="tab"><i class="fa fa-list-alt mr-1"></i> Imaging Worklist &amp; OHIF (<?php echo count($worklist); ?>)</a></li>
+    <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#ris-worklist" role="tab"><i class="fa fa-list-alt mr-1"></i> Imaging Worklist &amp; Viewer (<?php echo count($worklist); ?>)</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ris-reporting" role="tab"><i class="fa fa-file-text-o mr-1"></i> Structured Reporting</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ris-dose" role="tab"><i class="fa fa-tachometer mr-1"></i> Radiation Dose Log</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#ris-reports" role="tab"><i class="fa fa-bar-chart mr-1"></i> RIS Reports</a></li>
 </ul>
 
 <div class="tab-content">
-    <!-- TAB 1: IMAGING WORKLIST & OHIF -->
+    <!-- TAB 1: IMAGING WORKLIST & VIEWER -->
     <div class="tab-pane fade show active" id="ris-worklist" role="tabpanel">
         <div class="row">
             <div class="col-md-4">
                 <div class="card shadow-sm p-3 mb-3">
-                    <h5 class="mb-2"><i class="fa fa-paper-plane text-primary mr-1"></i> Send to Orthanc Worklist</h5>
+                    <h5 class="mb-2"><i class="fa fa-paper-plane text-primary mr-1"></i> Send to Imaging Worklist</h5>
                     <form id="formSendWorklist">
                         <input type="hidden" name="action" value="ris_send_worklist">
                         <div class="form-group"><label><strong>Link OpenEMR Order (Optional)</strong></label>
@@ -92,20 +92,31 @@ $selectedPid = (int)($_GET['pid'] ?? ($patients[0]['pid'] ?? 0));
                                     <option value="DX">DX (X-Ray)</option><option value="CT">CT</option><option value="MR">MR (MRI)</option><option value="US">US (Ultrasound)</option><option value="CR">CR</option><option value="XA">XA</option>
                                 </select>
                             </div>
-                            <div class="form-group col-md-7"><label><strong>Station AET *</strong></label><input type="text" name="station_aet" class="form-control form-control-sm" value="ORTHANC_MWL" required></div>
+                            <div class="form-group col-md-7"><label><strong>Station AET *</strong></label><input type="text" name="station_aet" class="form-control form-control-sm" value="PACS_MWL" required></div>
                         </div>
-                        <div class="form-group"><label><strong>Study Description *</strong></label><input type="text" name="study_description" id="risStudyDesc" class="form-control form-control-sm" placeholder="Chest X-Ray PA/AP" required></div>
+                        <div class="form-group">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="mb-0"><strong>Study Description *</strong></label>
+                                <button type="button" id="btnAddRisStudy" class="btn btn-link btn-xs p-0 font-weight-bold"><i class="fa fa-plus-circle"></i> Add Study</button>
+                            </div>
+                            <select name="study_description" id="risStudyDesc" class="form-control form-control-sm" required>
+                                <option value="">-- Select Study Description --</option>
+                                <?php foreach (RisService::getStudyDescriptions() as $sd): ?>
+                                    <option value="<?php echo htmlspecialchars($sd); ?>"><?php echo htmlspecialchars($sd); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
                         <div class="form-group"><label><strong>Scheduled Time</strong></label><input type="datetime-local" name="scheduled_time" class="form-control form-control-sm" value="<?php echo date('Y-m-d\TH:i'); ?>"></div>
                         <button type="submit" class="btn btn-primary btn-sm btn-block"><i class="fa fa-send mr-1"></i> Dispatch DICOM Worklist</button>
                     </form>
                 </div>
 
                 <div class="card shadow-sm p-3">
-                    <h6 class="mb-2"><i class="fa fa-server mr-1"></i> Orthanc &amp; OHIF Endpoints</h6>
+                    <h6 class="mb-2"><i class="fa fa-server mr-1"></i> PACS &amp; Viewer Endpoints</h6>
                     <form id="formPacsConfig">
                         <input type="hidden" name="action" value="ris_save_config">
-                        <div class="form-group mb-2"><label class="small mb-0">Orthanc API URL</label><input type="text" name="orthanc_url" class="form-control form-control-sm" value="<?php echo htmlspecialchars($pacsCfg['orthanc_url']); ?>"></div>
-                        <div class="form-group mb-2"><label class="small mb-0">OHIF Viewer URL</label><input type="text" name="ohif_url" class="form-control form-control-sm" value="<?php echo htmlspecialchars($pacsCfg['ohif_url']); ?>"></div>
+                        <div class="form-group mb-2"><label class="small mb-0">PACS Server URL</label><input type="text" name="orthanc_url" class="form-control form-control-sm" value="<?php echo htmlspecialchars($pacsCfg['orthanc_url']); ?>"></div>
+                        <div class="form-group mb-2"><label class="small mb-0">DICOM Viewer URL</label><input type="text" name="ohif_url" class="form-control form-control-sm" value="<?php echo htmlspecialchars($pacsCfg['ohif_url']); ?>"></div>
                         <button type="submit" class="btn btn-outline-secondary btn-xs btn-block">Save Endpoints</button>
                     </form>
                 </div>
@@ -113,9 +124,9 @@ $selectedPid = (int)($_GET['pid'] ?? ($patients[0]['pid'] ?? 0));
 
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-film mr-1"></i> Modality Worklist &amp; OHIF Studies</h5>
+                    <h5 class="mb-3"><i class="fa fa-film mr-1"></i> Modality Worklist &amp; PACS Studies</h5>
                     <table class="table table-sm table-hover">
-                        <thead class="thead-light"><tr><th>Accession</th><th>Patient</th><th>Modality / Study</th><th>Status</th><th>OHIF / Actions</th></tr></thead>
+                        <thead class="thead-light"><tr><th>Accession</th><th>Patient</th><th>Modality / Study</th><th>Status</th><th>Viewer / Actions</th></tr></thead>
                         <tbody>
                             <?php if (empty($worklist)): ?>
                                 <tr><td colspan="5" class="text-center text-muted py-4">No imaging studies in worklist yet.</td></tr>
@@ -130,9 +141,9 @@ $selectedPid = (int)($_GET['pid'] ?? ($patients[0]['pid'] ?? 0));
                                         <td><span class="badge badge-<?php echo $wb; ?>"><?php echo htmlspecialchars($w['status']); ?></span><?php if ((int)$w['report_count'] > 0): ?><br><span class="badge badge-primary">Reported</span><?php endif; ?></td>
                                         <td>
                                             <?php if ($w['viewer_url']): ?>
-                                                <a href="<?php echo htmlspecialchars($w['viewer_url']); ?>" target="_blank" class="btn btn-xs btn-success"><i class="fa fa-eye mr-1"></i> Open OHIF</a>
+                                                <a href="<?php echo htmlspecialchars($w['viewer_url']); ?>" target="_blank" class="btn btn-xs btn-success"><i class="fa fa-eye mr-1"></i> Open Viewer</a>
                                             <?php else: ?>
-                                                <button class="btn btn-xs btn-outline-primary btn-link-study" data-acc="<?php echo htmlspecialchars($w['accession_number']); ?>"><i class="fa fa-link mr-1"></i> Link Orthanc Study</button>
+                                                <button class="btn btn-xs btn-outline-primary btn-link-study" data-acc="<?php echo htmlspecialchars($w['accession_number']); ?>"><i class="fa fa-link mr-1"></i> Link PACS Study</button>
                                             <?php endif; ?>
                                         </td>
                                     </tr>
@@ -211,7 +222,7 @@ $selectedPid = (int)($_GET['pid'] ?? ($patients[0]['pid'] ?? 0));
             </div>
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-shield mr-1"></i> Radiation Exposure Compliance Log (<code>hms_dose_log</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-shield mr-1"></i> Radiation Exposure Compliance Log</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>Accession</th><th>Patient</th><th>Modality</th><th>DAP (Gy&middot;cm&sup2;)</th><th>CTDIvol (mGy)</th><th>Fluoro (s)</th></tr></thead>
                         <tbody>
@@ -281,12 +292,35 @@ $(function () {
             .html('<strong>' + (ok ? 'Success:' : 'Action Refused:') + '</strong> ' + $('<div>').text(msg).html());
     }
 
+    $('#btnAddRisStudy').on('click', function () {
+        var name = prompt('Enter new Study Description to add to the dropdown:');
+        if (!name || !name.trim()) return;
+        name = name.trim();
+        $.post('index.php', { action: 'ris_add_study', study_description: name }, function (res) {
+            if (res && res.success) {
+                if ($('#risStudyDesc option[value="' + name.replace(/"/g, '\\"') + '"]').length === 0) {
+                    $('#risStudyDesc').append($('<option>', { value: name, text: name }));
+                }
+                $('#risStudyDesc').val(name);
+                showRisAlert(true, res.message);
+            } else {
+                showRisAlert(false, (res && res.error) ? res.error : 'Could not add study.');
+            }
+        }, 'json');
+    });
+
     $('#risOrderPicker').on('change', function () {
         var opt = $(this).find(':selected');
         if (opt.val()) {
             $('#risPid').val(opt.data('pid'));
             $('#risEncId').val(opt.data('enc'));
-            $('#risStudyDesc').val(opt.data('desc'));
+            var desc = String(opt.data('desc') || '');
+            if (desc) {
+                if ($('#risStudyDesc option[value="' + desc.replace(/"/g, '\\"') + '"]').length === 0) {
+                    $('#risStudyDesc').append($('<option>', { value: desc, text: desc }));
+                }
+                $('#risStudyDesc').val(desc);
+            }
         }
     });
 

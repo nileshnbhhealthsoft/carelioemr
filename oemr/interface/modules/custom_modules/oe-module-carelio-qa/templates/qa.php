@@ -42,7 +42,7 @@
             </div>
 
             <div class="col-md-7 mb-3">
-                <h6>Corrective Action Queue (<code>hms_corrective_action</code>)</h6>
+                <h6>Corrective Action Queue</h6>
                 <table class="table table-sm table-bordered bg-white mb-3">
                     <thead class="thead-light"><tr><th>Incident</th><th>Follow-Up Task</th><th>Due</th><th>Status</th><th>Action</th></tr></thead>
                     <tbody>
@@ -64,7 +64,7 @@
                     </tbody>
                 </table>
 
-                <h6>Confidential Incident Register (<code>hms_incident</code>)</h6>
+                <h6>Confidential Incident Register</h6>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Code</th><th>Type / Severity</th><th>Ward</th><th>Description</th><th>Status</th></tr></thead>
                     <tbody>
@@ -113,7 +113,7 @@
             </div>
 
             <div class="col-md-7 mb-3">
-                <h6>Active Isolation Precautions (<code>hms_isolation_flag</code>)</h6>
+                <h6>Active Isolation Precautions</h6>
                 <table class="table table-sm table-bordered bg-white mb-3">
                     <thead class="thead-light"><tr><th>Patient</th><th>Precaution</th><th>Organism</th><th>Effective From</th><th>Action</th></tr></thead>
                     <tbody>
@@ -131,7 +131,7 @@
                     </tbody>
                 </table>
 
-                <h6>LIS Blood Culture Surveillance Feed (<code>hms_lis_accession</code>)</h6>
+                <h6>LIS Blood Culture Surveillance Feed</h6>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Barcode</th><th>Patient</th><th>Test</th><th>Status</th></tr></thead>
                     <tbody>
@@ -151,7 +151,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <div class="card mb-3">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-hands-wash mr-1"></i>Record Hand-Hygiene / Safety Audit (<code>hms_audit_check</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-hands-wash mr-1"></i>Record Hand-Hygiene / Safety Audit</div>
                     <div class="card-body">
                         <form id="qaAuditForm">
                             <div class="form-row">
@@ -172,7 +172,7 @@
 
             <div class="col-md-6 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-comment-medical mr-1"></i>Patient Advocacy &amp; Complaint Log (<code>hms_complaint</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-comment-medical mr-1"></i>Patient Advocacy &amp; Complaint Log</div>
                     <div class="card-body">
                         <form id="qaComplaintForm" class="mb-3">
                             <div class="form-row">
@@ -206,7 +206,7 @@
             <div class="col-md-3"><div class="p-3 bg-white border rounded"><div class="small text-muted">Active Isolations</div><div class="h4 mb-0 text-primary"><?= (int)$reports['active_isolations'] ?></div></div></div>
             <div class="col-md-3"><div class="p-3 bg-white border rounded"><div class="small text-muted">Avg Hand Hygiene</div><div class="h4 mb-0 text-success"><?= htmlspecialchars((string)$reports['avg_hand_hygiene']) ?>%</div></div></div>
         </div>
-        <h6>Accreditation Policy &amp; Evidence Library (<code>hms_policy_document</code>)</h6>
+        <h6>Accreditation Policy &amp; Evidence Library</h6>
         <table class="table table-sm table-bordered bg-white">
             <thead class="thead-light"><tr><th>Code</th><th>Title</th><th>Category</th><th>Version</th><th>Owner</th><th>Next Review</th></tr></thead>
             <tbody>

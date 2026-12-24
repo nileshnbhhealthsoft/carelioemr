@@ -8,7 +8,7 @@
 <div class="tab-content">
     <!-- TAB 1: Housekeeping & Cleaning Queue -->
     <div class="tab-pane fade show active" id="fac-tab-clean" role="tabpanel">
-        <h6>Discharge-Triggered Bed Cleaning Queue (<code>hms_task</code>)</h6>
+        <h6>Discharge-Triggered Bed Cleaning Queue</h6>
         <p class="small text-muted">Completing &amp; inspecting cleaning clears the <code>HOUSEKEEPING</code> block, while preserving any separate <code>MAINTENANCE</code> or <code>INFECTION_CONTROL</code> block on the bed.</p>
         <table class="table table-sm table-bordered bg-white">
             <thead class="thead-light"><tr><th>Bed</th><th>Task Type</th><th>Task Status</th><th>ADT Bed Status</th><th>Created</th><th>Action</th></tr></thead>
@@ -43,7 +43,7 @@
         <div class="row">
             <div class="col-md-4 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Submit Work Order (<code>hms_work_order</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus-circle mr-1"></i>Submit Work Order</div>
                     <div class="card-body">
                         <form id="facWoForm">
                             <div class="mb-2"><label class="small">Ward / Location *</label><input type="text" name="location_label" class="form-control form-control-sm" required placeholder="e.g., Surgical Ward Room 2"></div>
@@ -98,7 +98,7 @@
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Register Biomedical Asset (<code>hms_asset</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Register Biomedical Asset</div>
                     <div class="card-body">
                         <form id="facAssetForm">
                             <div class="form-row">
@@ -144,7 +144,7 @@
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold">Biohazard Waste Log (<code>hms_waste_log</code>)</div>
+                    <div class="card-header bg-light font-weight-bold">Biohazard Waste Log</div>
                     <div class="card-body">
                         <form id="facWasteForm" class="mb-2">
                             <div class="form-row">
@@ -163,7 +163,7 @@
 
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold">Security Visitor Log (<code>hms_visitor_log</code>)</div>
+                    <div class="card-header bg-light font-weight-bold">Security Visitor Log</div>
                     <div class="card-body">
                         <form id="facVisitorForm" class="mb-2">
                             <div class="mb-2"><input type="text" name="visitor_name" class="form-control form-control-sm" required placeholder="Visitor Name *"></div>
@@ -186,7 +186,7 @@
 
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold">Fleet &amp; Vehicle Booking (<code>hms_vehicle_booking</code>)</div>
+                    <div class="card-header bg-light font-weight-bold">Fleet &amp; Vehicle Booking</div>
                     <div class="card-body">
                         <form id="facVehForm" class="mb-2">
                             <div class="mb-2"><input type="text" name="vehicle_name" class="form-control form-control-sm" required placeholder="e.g., Ambulance #2"></div>

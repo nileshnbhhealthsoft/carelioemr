@@ -27,6 +27,7 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioRis\Services\RisService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isRis = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'med');
@@ -37,6 +38,8 @@ if (!$isRis) {
 }
 
 $userId = (int)($_SESSION['authUserID'] ?? 1);
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 RisService::ensureSchemaAndDefaults($userId);
 
 if (isset($_POST['action'])) {
@@ -57,6 +60,9 @@ if (isset($_POST['action'])) {
             exit;
         } elseif ($action === 'ris_save_config') {
             echo json_encode(RisService::savePacsConfig($_POST['orthanc_url'] ?? '', $_POST['ohif_url'] ?? ''));
+            exit;
+        } elseif ($action === 'ris_add_study') {
+            echo json_encode(RisService::addStudyDescription($_POST['study_description'] ?? ''));
             exit;
         }
     } catch (\Throwable $e) {
@@ -82,12 +88,14 @@ if (isset($_POST['action'])) {
         <div class="hms-header d-flex justify-content-between align-items-center">
             <div>
                 <h4 class="mb-1"><i class="fa fa-film mr-2"></i>Carelio Hospital EHR — Radiology &amp; PACS (Module 10: RIS)</h4>
-                <p class="mb-0 text-white-50">Orthanc DICOM Modality Worklist, OHIF Diagnostic Viewer, Structured Reporting &amp; Radiation Dose Log</p>
+                <p class="mb-0 text-white-50">DICOM Modality Worklist, Diagnostic Image Viewer, Structured Reporting &amp; Radiation Dose Log</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Orthanc + OHIF</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio PACS</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/ris.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

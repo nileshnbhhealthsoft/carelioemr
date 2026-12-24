@@ -27,9 +27,12 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioHim\Services\HimService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isHim = $isAdmin || AclMain::aclCheckCore('patients', 'docs') || AclMain::aclCheckCore('patients', 'disclosure') || AclMain::aclCheckCore('encounters', 'notes');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 
 if (!$isHim) {
     echo "<h3>Access Denied: Medical Records (HIM) permissions required.</h3>";
@@ -91,10 +94,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-folder-open mr-2"></i>Carelio Hospital EHR — Medical Records &amp; Document Management (Module 8: HIM)</h4>
                 <p class="mb-0 text-white-50">Chart Completion &amp; 48-Hr Deficiency Tracker, Legal Release Log, Document Indexing &amp; ICD-10 Coding</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/him.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

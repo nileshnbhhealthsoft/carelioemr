@@ -29,6 +29,7 @@ class Chart
             'facility' => self::facility($userId, $encounter),
             'contact' => (string)(($pt['phone_cell'] ?? '') ?: ($pt['phone_home'] ?? '') ?: ($pt['phone_contact'] ?? '')),
             'allergies' => self::allergies($pid),
+            'diagnosis' => self::workingDiagnosis($pid),
             'priority' => 'Routine',
             'setting' => 'Outpatient',
             'clinician' => trim(($user['fname'] ?? '') . ' ' . ($user['lname'] ?? '')),
@@ -36,7 +37,7 @@ class Chart
             'provider_contact' => (string)($user['phonew1'] ?? ''),
         ];
     }
-
+    
     public static function encounterBelongs(int $pid, int $encounter): bool
     {
         return Db::one("SELECT 1 AS ok FROM form_encounter WHERE pid = ? AND encounter = ?", [$pid, $encounter]) !== null;
@@ -73,5 +74,96 @@ class Chart
             [$pid]
         );
         return mb_substr(implode(', ', array_filter(array_column($rows, 'title'))), 0, 255);
+    }
+
+    /** First active medical problem / ICD-10 diagnosis from the chart, if any. */
+    private static function workingDiagnosis(int $pid): string
+    {
+        $row = Db::one(
+            "SELECT title, diagnosis FROM lists WHERE pid = ? AND type = 'medical_problem' AND (enddate IS NULL OR enddate = '' OR enddate > NOW()) ORDER BY begdate DESC, id DESC LIMIT 1",
+            [$pid]
+        );
+        if (!$row) {
+            return '';
+        }
+        $title = trim((string)($row['title'] ?? ''));
+        $dx = trim((string)($row['diagnosis'] ?? ''));
+        if ($dx !== '' && $title !== '' && stripos($title, $dx) === false) {
+            return mb_substr("{$dx} - {$title}", 0, 255);
+        }
+        return mb_substr($title ?: $dx, 0, 255);
+    }
+
+    /** Search ICD-10 codes from OpenEMR's icd10_dx_order_code, codes, and patient's active problems. */
+    public static function searchIcd10(string $query, int $pid = 0): array
+    {
+        $q = trim($query);
+        $like = '%' . $q . '%';
+        $results = [];
+
+        if ($pid > 0) {
+            try {
+                $probs = Db::all(
+                    "SELECT title, diagnosis FROM lists WHERE pid = ? AND type = 'medical_problem' AND (enddate IS NULL OR enddate = '' OR enddate > NOW()) AND (? = '' OR title LIKE ? OR diagnosis LIKE ?) ORDER BY id DESC LIMIT 10",
+                    [$pid, $q, $like, $like]
+                );
+                foreach ($probs as $p) {
+                    $label = trim(($p['diagnosis'] ? $p['diagnosis'] . ' - ' : '') . ($p['title'] ?? ''));
+                    if ($label !== '') {
+                        $results[$label] = $label;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if ($q !== '') {
+            try {
+                $icdRows = Db::all(
+                    "SELECT formatted_dx_code, dx_code, short_desc FROM icd10_dx_order_code WHERE active = 1 AND (dx_code LIKE ? OR formatted_dx_code LIKE ? OR short_desc LIKE ?) ORDER BY dx_code LIMIT 20",
+                    [$like, $like, $like]
+                );
+                foreach ($icdRows as $r) {
+                    $code = trim((string)($r['formatted_dx_code'] ?: $r['dx_code']));
+                    $label = $code . ' - ' . trim((string)($r['short_desc'] ?? ''));
+                    $results[$label] = $label;
+                }
+            } catch (\Throwable $e) {
+            }
+
+            try {
+                $codeRows = Db::all(
+                    "SELECT c.code, c.code_text FROM codes c JOIN code_types ct ON c.code_type = ct.ct_id WHERE c.active = 1 AND ct.ct_key = 'ICD10' AND (c.code LIKE ? OR c.code_text LIKE ?) ORDER BY c.code LIMIT 20",
+                    [$like, $like]
+                );
+                foreach ($codeRows as $r) {
+                    $label = trim((string)$r['code']) . ' - ' . trim((string)($r['code_text'] ?? ''));
+                    $results[$label] = $label;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if (empty($results)) {
+            $common = [
+                'J18.9 - Pneumonia, unspecified organism',
+                'R07.9 - Chest pain, unspecified',
+                'R10.9 - Unspecified abdominal pain',
+                'R51.9 - Headache, unspecified',
+                'M54.5 - Low back pain',
+                'N20.0 - Calculus of kidney',
+                'K80.20 - Calculus of gallbladder without cholecystitis',
+                'I63.9 - Cerebral infarction, unspecified',
+                'S72.009A - Fracture of unspecified part of neck of femur',
+                'R06.02 - Shortness of breath',
+            ];
+            foreach ($common as $c) {
+                if ($q === '' || stripos($c, $q) !== false) {
+                    $results[$c] = $c;
+                }
+            }
+        }
+
+        return array_values(array_slice($results, 0, 20));
     }
 }

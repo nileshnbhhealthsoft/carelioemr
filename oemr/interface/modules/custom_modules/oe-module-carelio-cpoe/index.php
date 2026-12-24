@@ -27,10 +27,13 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioCpoe\Services\CpoeService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isClinician = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'med');
 $isAttending = $isAdmin || AclMain::aclCheckCore('encounters', 'auth_a');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 
 if (!$isClinician) {
     echo "<h3>Access Denied: Clinician permissions required for CPOE.</h3>";
@@ -92,10 +95,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-list-ol mr-2"></i>Carelio Hospital EHR — Orders &amp; Results (Module 5: CPOE)</h4>
                 <p class="mb-0 text-white-50">1-Click Order Sets, Resident Co-Signature Queue, Critical Panic Alerts &amp; Escalation</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/cpoe.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

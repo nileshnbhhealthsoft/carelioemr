@@ -28,8 +28,11 @@ use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioAdmin\Services\AdminService;
 use OpenEMR\Modules\CarelioCore\Services\PrivacySensitivityService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 if (!$isAdmin) {
     echo "<h3>Access Denied: Administrator / Privacy Officer permissions required.</h3>";
     exit;
@@ -90,10 +93,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-shield mr-2"></i>Carelio Hospital EHR — Security, Audit &amp; Integration Engine (Module 9: ADMIN)</h4>
                 <p class="mb-0 text-white-50">5-Tier Sensitivity, 24-Hr Break-Glass Review Queue, HL7/FHIR Interface Buffer &amp; Audit Search</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/admin.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

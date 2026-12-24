@@ -19,10 +19,13 @@ spl_autoload_register(function ($class) {
 use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Core\Header;
 use OpenEMR\Modules\CarelioCore\Services\SchedulingService;
+use OpenEMR\Modules\CarelioCore\Services\PatientContextService;
 
 $isAdmin = AclMain::aclCheckCore('admin', 'super') || AclMain::aclCheckCore('admin', 'practice');
 $isFrontDesk = $isAdmin || AclMain::aclCheckCore('patients', 'demo') || AclMain::aclCheckCore('patients', 'appt');
 $isClinician = $isAdmin || AclMain::aclCheckCore('encounters', 'notes') || AclMain::aclCheckCore('patients', 'med');
+$selectedPid = PatientContextService::resolvePid();
+$selectedEncounter = PatientContextService::resolveEncounter();
 $isTherapyStaff = $isClinician || $isFrontDesk;
 
 if (!$isFrontDesk && !$isClinician) {
@@ -104,10 +107,12 @@ if (isset($_POST['action'])) {
                 <h4 class="mb-1"><i class="fa fa-calendar-check-o mr-2"></i>Carelio Hospital EHR — Scheduling &amp; Resource Calendars (Module 3: SCH)</h4>
                 <p class="mb-0 text-white-50">Physical Resource Calendars, Treatment Series, Live Flow Board &amp; Recalls</p>
             </div>
-            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">OpenEMR 8.4.1</span>
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold">Carelio Hospital EHR</span>
         </div>
         <div class="p-4">
+            <?php echo PatientContextService::renderContextBanner($selectedPid, $selectedEncounter); ?>
             <?php require __DIR__ . '/templates/scheduling.php'; ?>
+            <?php echo PatientContextService::renderGlobalClientEnhancer($selectedPid); ?>
         </div>
     </div>
 </div>

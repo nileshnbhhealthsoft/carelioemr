@@ -12,6 +12,11 @@ if ($pid <= 0) {
     header('Location: index.php');
     exit;
 }
+if (isset($_GET['icd10_q'])) {
+    header('Content-Type: application/json');
+    echo json_encode(['items' => Chart::searchIcd10((string)$_GET['icd10_q'], $pid)]);
+    exit;
+}
 $id = (int)($_GET['id'] ?? 0);
 if ($id > 0) {
     $o = radreq_load_order($id, $pid);
@@ -100,7 +105,7 @@ $err = (string)($_GET['err'] ?? '');
         <div class="grid">
             <div class="span2"><label><?php echo xlt('Clinical history / symptoms *'); ?></label><textarea name="history" maxlength="4000" placeholder="<?php echo xla('Symptoms, duration, examination findings...'); ?>"><?php echo text($v('history')); ?></textarea></div>
             <div class="span2"><label><?php echo xlt('Clinical question / indication *'); ?></label><textarea name="indication" maxlength="4000" placeholder="<?php echo xla('What question should the radiologist answer?'); ?>"><?php echo text($v('indication')); ?></textarea></div>
-            <div class="span2"><label><?php echo xlt('Working diagnosis / ICD-10'); ?></label><input type="text" name="diagnosis" maxlength="255" value="<?php echo attr($v('diagnosis')); ?>"></div>
+            <div class="span2"><label><?php echo xlt('Working diagnosis / ICD-10'); ?></label><input type="text" name="diagnosis" id="radreq-diagnosis" list="radreq-icd10-list" maxlength="255" placeholder="<?php echo xla('Search ICD-10 code or diagnosis...'); ?>" value="<?php echo attr($v('diagnosis')); ?>"><datalist id="radreq-icd10-list"><?php foreach (Chart::searchIcd10('', $pid) as $dxOpt) { ?><option value="<?php echo attr($dxOpt); ?>"><?php } ?></datalist></div>
             <div><label><?php echo xlt('Priority'); ?></label><?php $sel('priority', Catalog::PRIORITY, $v('priority')); ?></div>
             <div><label><?php echo xlt('Patient setting'); ?></label><?php $sel('setting', Catalog::SETTING, $v('setting')); ?></div>
             <div class="span4"><label><?php echo xlt('Additional information / previous imaging'); ?></label><textarea name="additional" maxlength="4000" placeholder="<?php echo xla('Prior study date, relevant procedures, medications, clinical concerns...'); ?>"><?php echo text($v('additional')); ?></textarea></div>
@@ -138,5 +143,32 @@ $err = (string)($_GET['err'] ?? '');
 </div>
 <script>window.RADREQ = <?php echo json_encode($boot, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
 <script src="assets/radreq.js"></script>
+<script>
+(function () {
+    var inp = document.getElementById('radreq-diagnosis');
+    var list = document.getElementById('radreq-icd10-list');
+    if (!inp || !list) return;
+    var timer = null;
+    inp.addEventListener('input', function () {
+        var q = inp.value.trim();
+        if (q.length < 2) return;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+            fetch('order.php?icd10_q=' + encodeURIComponent(q))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+                    list.innerHTML = '';
+                    data.items.forEach(function (item) {
+                        var opt = document.createElement('option');
+                        opt.value = item;
+                        list.appendChild(opt);
+                    });
+                })
+                .catch(function () {});
+        }, 200);
+    });
+})();
+</script>
 </body>
 </html>

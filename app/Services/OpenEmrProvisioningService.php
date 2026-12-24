@@ -550,7 +550,7 @@ class OpenEmrProvisioningService
 
         if (!$adminId) {
             $stmtAdmin = $pdo->prepare("INSERT INTO users (username, password, fname, lname, authorized, active, calendar, cal_ui, facility_id, info, main_menu_role, date_created, last_updated) 
-                VALUES ('admin', 'NoLongerUsed', 'Billy', 'Smith', 1, 1, 1, 3, 3, 'Administrator', 'standard', NOW(), NOW())");
+                VALUES ('admin', 'NoLongerUsed', 'Billy', 'Smith', 1, 1, 1, 3, 3, '', 'standard', NOW(), NOW())");
             $stmtAdmin->execute();
             $adminId = (int) $pdo->lastInsertId();
         } else {
@@ -584,7 +584,7 @@ class OpenEmrProvisioningService
             $existingId = $pdo->query("SELECT id FROM users WHERE username = '{$username}'")->fetchColumn();
             if (!$existingId) {
                 $stmtDoc = $pdo->prepare("INSERT INTO users (username, password, fname, lname, email, facility, authorized, active, calendar, cal_ui, facility_id, info, main_menu_role, date_created, last_updated) 
-                    VALUES (?, 'NoLongerUsed', ?, ?, ?, ?, 1, 1, 1, 3, 3, 'Practice Manager / Clinician', 'standard', NOW(), NOW())");
+                    VALUES (?, 'NoLongerUsed', ?, ?, ?, ?, 1, 1, 1, 3, 3, '', 'standard', NOW(), NOW())");
                 $stmtDoc->execute([$username, $fname, $lname, $subscription->email, $facilityName]);
                 $docUserId = (int) $pdo->lastInsertId();
             } else {

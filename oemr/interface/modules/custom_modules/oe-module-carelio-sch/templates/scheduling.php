@@ -573,7 +573,7 @@ $initialCal = SchedulingService::getCalendarGrid('resource', 'week', date('Y-m-d
             </div>
             <div class="col-md-7">
                 <div class="card shadow-sm p-3 mb-3">
-                    <h5 class="mb-2"><i class="fa fa-list-alt mr-1"></i> Recall Due List (<code>medex_recalls</code>)</h5>
+                    <h5 class="mb-2"><i class="fa fa-list-alt mr-1"></i> Recall Due List</h5>
                     <table class="table table-sm"><thead class="thead-light"><tr><th>Due Date</th><th>Patient</th><th>Provider</th><th>Reason</th></tr></thead>
                         <tbody>
                             <?php if (empty($recalls)): ?><tr><td colspan="4" class="text-center text-muted py-3">No recalls scheduled.</td></tr>
@@ -582,7 +582,7 @@ $initialCal = SchedulingService::getCalendarGrid('resource', 'week', date('Y-m-d
                     </table>
                 </div>
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-2"><i class="fa fa-history mr-1"></i> Sent Reminders Log (<code>notification_log</code>)</h5>
+                    <h5 class="mb-2"><i class="fa fa-history mr-1"></i> Sent Reminders Log</h5>
                     <table class="table table-sm"><thead class="thead-light"><tr><th>Sent At</th><th>Patient</th><th>Gateway / Channel</th><th>Message</th></tr></thead>
                         <tbody>
                             <?php if (empty($reminders)): ?><tr><td colspan="4" class="text-center text-muted py-3">No reminders logged yet.</td></tr>

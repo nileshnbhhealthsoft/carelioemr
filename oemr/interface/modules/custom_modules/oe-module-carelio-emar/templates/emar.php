@@ -81,7 +81,7 @@
             </div>
         </div>
 
-        <h6>Scheduled Medication Slots (<code>hms_med_order_schedule</code>)</h6>
+        <h6>Scheduled Medication Slots</h6>
         <div class="table-responsive">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Time</th><th>Patient</th><th>Medication</th><th>Dose / Route</th><th>Flags</th><th>Status</th><th class="no-print">Action</th></tr></thead>
@@ -151,7 +151,7 @@
         <div class="row">
             <div class="col-md-5 mb-3">
                 <div class="card mb-3">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Mosteller BSA Dosing Calculator (<code>hms_bsa_calc</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-calculator mr-1"></i>Mosteller BSA Dosing Calculator</div>
                     <div class="card-body">
                         <form id="emarBsaForm">
                             <div class="mb-2">
@@ -178,7 +178,7 @@
 
             <div class="col-md-7 mb-3">
                 <div class="card">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-exchange-alt mr-1"></i>Medication Reconciliation (<code>hms_med_reconciliation</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-exchange-alt mr-1"></i>Medication Reconciliation</div>
                     <div class="card-body">
                         <form id="emarReconForm" class="mb-3">
                             <div class="form-row">

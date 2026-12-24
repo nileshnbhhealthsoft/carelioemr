@@ -123,7 +123,7 @@ $freshMsgUuid = AdminService::generateUuidV4();
 
             <div class="col-md-8">
                 <div class="card shadow-sm p-3 mb-3">
-                    <h5 class="mb-3"><i class="fa fa-eye mr-1"></i> Break-Glass 24-Hour Review Queue (<code>hms_breakglass_log</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-eye mr-1"></i> Break-Glass 24-Hour Review Queue</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>Patient</th><th>User / Tier</th><th>Reason</th><th>Due By</th><th>Status</th><th>Action</th></tr></thead>
                         <tbody>
@@ -213,7 +213,7 @@ $freshMsgUuid = AdminService::generateUuidV4();
             </div>
             <div class="col-md-8">
                 <div class="card shadow-sm p-3">
-                    <h5 class="mb-3"><i class="fa fa-exchange mr-1"></i> Persistent Interface Message Buffer (<code>hms_interface_queue</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-exchange mr-1"></i> Persistent Interface Message Buffer</h5>
                     <table class="table table-sm table-hover">
                         <thead class="thead-light"><tr><th>UUID</th><th>Dir / System</th><th>Type</th><th>Retries</th><th>Status</th><th>Actions</th></tr></thead>
                         <tbody>
@@ -252,7 +252,7 @@ $freshMsgUuid = AdminService::generateUuidV4();
     <!-- TAB 3: AUDIT LOG SEARCH -->
     <div class="tab-pane fade" id="admin-audit" role="tabpanel">
         <div class="card shadow-sm p-3">
-            <h5 class="mb-3"><i class="fa fa-search mr-1"></i> OpenEMR Audit Log Search (<code>log</code>)</h5>
+            <h5 class="mb-3"><i class="fa fa-search mr-1"></i> OpenEMR Audit Log Search</h5>
             <form method="GET" action="index.php" class="form-row mb-3">
                 <div class="col-md-3"><input type="text" name="audit_user" class="form-control form-control-sm" placeholder="Filter by Username" value="<?php echo htmlspecialchars($auditUser); ?>"></div>
                 <div class="col-md-2"><input type="text" name="audit_pid" class="form-control form-control-sm" placeholder="Patient PID" value="<?php echo htmlspecialchars($auditPid); ?>"></div>
@@ -294,7 +294,7 @@ $freshMsgUuid = AdminService::generateUuidV4();
             </div>
             <div class="col-md-6">
                 <div class="card shadow-sm p-3 mb-3">
-                    <h5 class="mb-3"><i class="fa fa-users mr-1"></i> OpenEMR ACL Roles (<code>gacl_aro_groups</code>)</h5>
+                    <h5 class="mb-3"><i class="fa fa-users mr-1"></i> OpenEMR ACL Roles</h5>
                     <div class="d-flex flex-wrap">
                         <?php foreach ($secStatus['roles'] as $rl): ?>
                             <span class="badge badge-info m-1 px-2 py-1"><?php echo htmlspecialchars($rl['name']); ?></span>

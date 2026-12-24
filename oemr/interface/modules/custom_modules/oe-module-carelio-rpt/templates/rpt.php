@@ -250,7 +250,7 @@
             </div>
         </div>
 
-        <h6>Versioned Measure Registry (<code>hms_report_definition</code>)</h6>
+        <h6>Versioned Measure Registry</h6>
         <div id="defEvalBox" class="mb-2"></div>
         <div class="table-responsive mb-4">
             <table class="table table-sm table-bordered bg-white">
@@ -272,7 +272,7 @@
             </table>
         </div>
 
-        <h6>Export &amp; Drill-Down Audit Log (<code>hms_report_export_log</code>)</h6>
+        <h6>Export &amp; Drill-Down Audit Log</h6>
         <div class="table-responsive">
             <table class="table table-sm table-bordered bg-white">
                 <thead class="thead-light"><tr><th>Timestamp</th><th>Type</th><th>Metric / Report</th><th>Rows</th><th>Reason</th><th>User</th></tr></thead>

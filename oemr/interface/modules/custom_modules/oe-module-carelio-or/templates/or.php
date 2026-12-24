@@ -11,7 +11,7 @@
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Create Daily Theatre List (<code>hms_theatre_list</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-plus mr-1"></i>Create Daily Theatre List</div>
                     <div class="card-body">
                         <form id="orListForm">
                             <div class="mb-2">
@@ -31,7 +31,7 @@
 
             <div class="col-md-8 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-procedures mr-1 text-danger"></i>Schedule Surgical Case (<code>hms_theatre_case</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-procedures mr-1 text-danger"></i>Schedule Surgical Case</div>
                     <div class="card-body">
                         <form id="orCaseForm">
                             <div class="form-row">
@@ -113,7 +113,7 @@
     <div class="tab-pane fade" id="or-tab-who" role="tabpanel">
         <div class="row">
             <div class="col-md-6 mb-3">
-                <h6>Digital WHO Surgical Safety Checklist (<code>hms_who_checklist</code>)</h6>
+                <h6>Digital WHO Surgical Safety Checklist</h6>
                 <p class="small text-muted">Incision requires Phases 1 &amp; 2. Operative Note submission is blocked until all 3 phases are certified.</p>
                 <table class="table table-sm table-bordered bg-white">
                     <thead class="thead-light"><tr><th>Case</th><th>Patient / Procedure</th><th>Phase 1: Sign-In</th><th>Phase 2: Time-Out</th><th>Phase 3: Sign-Out</th></tr></thead>
@@ -179,7 +179,7 @@
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-lungs mr-1"></i>Anesthesia Record (<code>hms_anesthesia_record</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-lungs mr-1"></i>Anesthesia Record</div>
                     <div class="card-body">
                         <form id="orAnesForm">
                             <div class="mb-2"><label class="small">Case *</label>
@@ -204,7 +204,7 @@
 
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-microchip mr-1"></i>Implant &amp; Lot Registry (<code>hms_implant</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-microchip mr-1"></i>Implant &amp; Lot Registry</div>
                     <div class="card-body">
                         <form id="orImplantForm">
                             <div class="mb-2"><label class="small">Case *</label>
@@ -225,7 +225,7 @@
 
             <div class="col-md-4 mb-3">
                 <div class="card h-100">
-                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-bed mr-1"></i>PACU Aldrete Score (<code>hms_recovery_score</code>)</div>
+                    <div class="card-header bg-light font-weight-bold"><i class="fa fa-bed mr-1"></i>PACU Aldrete Score</div>
                     <div class="card-body">
                         <form id="orPacuForm">
                             <div class="mb-2"><label class="small">Case *</label>

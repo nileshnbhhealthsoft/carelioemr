@@ -1044,12 +1044,24 @@ $(document).ready(function() {
         $('#modalSideBySideMerge').modal('show');
 
         $.post('index.php', { action: 'get_patient_profile', pid: srcPid }, function(r1) {
+            if (!r1 || !r1.success) {
+                $('#sideBySideSource').html('<div class="alert alert-danger">' + ((r1 && r1.error) ? r1.error : 'Source patient not found (PID #' + srcPid + ').') + '</div>');
+                return;
+            }
             $('#sideBySideSource').html(renderProfileCard(r1.patient));
-        }, 'json');
+        }, 'json').fail(function(xhr) {
+            $('#sideBySideSource').html('<div class="alert alert-danger">Failed to load source profile (HTTP ' + xhr.status + ').</div>');
+        });
 
         $.post('index.php', { action: 'get_patient_profile', pid: tgtPid }, function(r2) {
+            if (!r2 || !r2.success) {
+                $('#sideBySideTarget').html('<div class="alert alert-danger">' + ((r2 && r2.error) ? r2.error : 'Target patient not found (PID #' + tgtPid + ').') + '</div>');
+                return;
+            }
             $('#sideBySideTarget').html(renderProfileCard(r2.patient));
-        }, 'json');
+        }, 'json').fail(function(xhr) {
+            $('#sideBySideTarget').html('<div class="alert alert-danger">Failed to load target profile (HTTP ' + xhr.status + ').</div>');
+        });
     }
 
     // 8. Execute Merge
@@ -1096,8 +1108,11 @@ $(document).ready(function() {
             alert('Please enter a patient PID.');
             return;
         }
+        var $btn = $(this);
+        $btn.prop('disabled', true);
         $.post('index.php', { action: 'get_insurance', pid: pid }, function(resp) {
-            if (resp.success) {
+            $btn.prop('disabled', false);
+            if (resp && resp.success) {
                 var ins = resp.insurance;
                 var badgeClass = ins.has_insurance ? 'text-success' : 'text-warning';
                 var html = '<h6 class="font-weight-bold ' + badgeClass + '"><i class="fa fa-check-circle mr-1"></i> ' + ins.status + '</h6>';
@@ -1120,15 +1135,20 @@ $(document).ready(function() {
                 }
                 $('#insuranceResultContainer').html(html).show();
             } else {
-                alert('Error: ' + resp.error);
+                $('#insuranceResultContainer').html('<div class="alert alert-danger mb-0">Error: ' + ((resp && resp.error) ? resp.error : 'Unable to verify policy.') + '</div>').show();
             }
-        }, 'json');
+        }, 'json').fail(function(xhr) {
+            $btn.prop('disabled', false);
+            $('#insuranceResultContainer').html('<div class="alert alert-danger mb-0">Insurance verification failed (HTTP ' + xhr.status + ').</div>').show();
+        });
     });
 
     // 12. Capture Consent (supports file scan upload)
     $('#formCaptureConsent').on('submit', function(e) {
         e.preventDefault();
         var formData = new FormData(this);
+        var $btn = $(this).find('button[type="submit"]');
+        $btn.prop('disabled', true);
         $.ajax({
             url: 'index.php',
             type: 'POST',
@@ -1137,12 +1157,17 @@ $(document).ready(function() {
             contentType: false,
             dataType: 'json',
             success: function(resp) {
-                if (resp.success) {
+                $btn.prop('disabled', false);
+                if (resp && resp.success) {
                     alert(resp.message);
                     $('#formCaptureConsent')[0].reset();
                 } else {
-                    alert('Error: ' + resp.error);
+                    alert('Error: ' + ((resp && resp.error) ? resp.error : 'Unable to save consent.'));
                 }
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false);
+                alert('Consent save failed (HTTP ' + xhr.status + ').');
             }
         });
     });
