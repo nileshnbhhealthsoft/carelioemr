@@ -882,9 +882,14 @@
                     </div>
                     <p class="text-xs text-emerald-700 font-extrabold">First 3 months FREE trial, then $60/month.</p>
                     <p class="text-xs text-slate-500 font-semibold">Flexible month-to-month CarelioEMR cloud access.</p>
-                    <button onclick="openCheckoutModal('monthly')" class="w-full py-4 rounded-2xl bg-blue-600 text-white font-black text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer">
-                        Start 3-Month Free Trial
-                    </button>
+                    <div class="space-y-2.5">
+                        <button onclick="openCheckoutModal('monthly', 'trial')" class="w-full py-4 rounded-2xl bg-blue-600 text-white font-black text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer">
+                            Start 3-Month Free Trial (No Card)
+                        </button>
+                        <button onclick="openCheckoutModal('monthly', 'buy')" class="w-full py-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs hover:bg-slate-200 transition-all cursor-pointer">
+                            Or Buy Subscription Now ($60/mo)
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -931,9 +936,14 @@
                     </li>
                 </ul>
 
-                <button onclick="openCheckoutModal('yearly')" class="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition-all cursor-pointer">
-                    Start 3-Month Free Trial (Yearly - Save $60)
-                </button>
+                <div class="space-y-2.5">
+                    <button onclick="openCheckoutModal('yearly', 'trial')" class="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition-all cursor-pointer">
+                        Start 3-Month Free Trial (No Card)
+                    </button>
+                    <button onclick="openCheckoutModal('yearly', 'buy')" class="w-full py-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs hover:bg-slate-200 transition-all cursor-pointer">
+                        Or Buy Yearly Now ($660/yr - Save $60)
+                    </button>
+                </div>
             </div>
             </div>
         </div>
@@ -1097,6 +1107,15 @@
                 <input type="text" id="site_name" name="site_name" required placeholder="e.g. Sunrise Family Clinic" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-semibold focus:border-blue-600 focus:outline-none">
             </div>
 
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                <button type="button" id="modeBtnTrial" onclick="updateCheckoutMode('trial')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-xs">
+                    3-Mo Free Trial (No Card)
+                </button>
+                <button type="button" id="modeBtnBuy" onclick="updateCheckoutMode('buy')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
+                    Buy Now (Card)
+                </button>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Billing cycle">
                 <label class="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-bold text-slate-700 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
                     <input type="radio" name="billing_cycle" value="monthly" class="sr-only" checked onchange="updateBillingCycle('monthly')">
@@ -1132,7 +1151,7 @@
                 </select>
             </div>
 
-            <div>
+            <div id="cardSection" class="hidden">
                 <label class="text-xs font-bold text-slate-700 block mb-1">Card Details (Test Card: 4242 4242 4242 4242)</label>
                 <div id="card-element" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"></div>
                 <div id="card-errors" class="text-xs text-rose-600 mt-1 font-semibold"></div>
@@ -1143,7 +1162,9 @@
                 <div class="text-[11px] text-amber-900 font-medium">Setup assistance is billed separately when clinic configuration, workflow setup, legacy data migration, integrations or implementation support is required.</div>
             </div>
 
-            <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-blue-600 text-white font-black text-sm shadow-md hover:bg-blue-700 transition-all cursor-pointer">
+            <div id="checkoutStatusBanner" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
+
+            <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-blue-600 text-white font-black text-sm shadow-md hover:bg-blue-700 transition-all cursor-pointer flex items-center justify-center gap-2">
                 Start 3-Month Free Trial ($60/mo after)
             </button>
         </form>
@@ -1161,11 +1182,56 @@
     let card = elements.create('card');
     card.mount('#card-element');
     let selectedBillingCycle = 'monthly';
+    let selectedCheckoutMode = 'trial';
 
     function getSubmitLabel() {
+        if (selectedCheckoutMode === 'trial') {
+            return selectedBillingCycle === 'yearly'
+                ? 'Start 3-Month Free Trial (No Card Required)'
+                : 'Start 3-Month Free Trial (No Card Required)';
+        }
         return selectedBillingCycle === 'yearly'
-            ? 'Start 3-Month Free Trial ($660/yr after - save $60)'
-            : 'Start 3-Month Free Trial ($60/mo after)';
+            ? 'Pay & Subscribe ($660/yr - save $60)'
+            : 'Pay & Subscribe ($60/mo)';
+    }
+
+    function updatePlanSummary() {
+        const planSummary = document.getElementById('selectedPlanSummary');
+        if (!planSummary) return;
+        if (selectedCheckoutMode === 'trial') {
+            planSummary.innerText = selectedBillingCycle === 'yearly'
+                ? 'First 3 Months Free Trial (No Card) • Then $660.00 / year'
+                : 'First 3 Months Free Trial (No Card) • Then $60.00 / month';
+        } else {
+            planSummary.innerText = selectedBillingCycle === 'yearly'
+                ? 'Buy Yearly Subscription: $660.00 / year ($60 discount)'
+                : 'Buy Monthly Subscription: $60.00 / month';
+        }
+    }
+
+    function updateCheckoutMode(mode) {
+        selectedCheckoutMode = mode === 'buy' ? 'buy' : 'trial';
+        const cardSection = document.getElementById('cardSection');
+        const btnTrial = document.getElementById('modeBtnTrial');
+        const btnBuy = document.getElementById('modeBtnBuy');
+
+        if (cardSection) {
+            cardSection.classList.toggle('hidden', selectedCheckoutMode === 'trial');
+        }
+        if (btnTrial && btnBuy) {
+            if (selectedCheckoutMode === 'trial') {
+                btnTrial.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-xs';
+                btnBuy.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+            } else {
+                btnBuy.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-xs';
+                btnTrial.className = 'py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+            }
+        }
+        updatePlanSummary();
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn && !submitBtn.disabled) {
+            submitBtn.innerText = getSubmitLabel();
+        }
     }
 
     function updateBillingCycle(cycle) {
@@ -1175,12 +1241,7 @@
             input.checked = input.value === selectedBillingCycle;
         });
 
-        const planSummary = document.getElementById('selectedPlanSummary');
-        if (planSummary) {
-            planSummary.innerText = selectedBillingCycle === 'yearly'
-                ? 'First 3 Months Free Trial • Then $660.00 / year ($60 discount applied)'
-                : 'First 3 Months Free Trial • Then $60.00 / month';
-        }
+        updatePlanSummary();
 
         const submitBtn = document.getElementById('submitBtn');
         if (submitBtn && !submitBtn.disabled) {
@@ -1188,13 +1249,51 @@
         }
     }
 
-    function openCheckoutModal(plan = 'monthly') {
+    function setSubmitLoading(isLoading, label) {
+        const submitBtn = document.getElementById('submitBtn');
+        if (!submitBtn) return;
+        submitBtn.disabled = !!isLoading;
+        if (isLoading) {
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            submitBtn.innerHTML = `<svg class="animate-spin h-4 w-4 text-white shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>${label || 'Processing...'}</span>`;
+        } else {
+            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            submitBtn.innerText = label || getSubmitLabel();
+        }
+    }
+
+    function showCheckoutStatus(type, message) {
+        const banner = document.getElementById('checkoutStatusBanner');
+        if (!banner) return;
+        if (!type || type === 'clear') {
+            banner.className = 'hidden p-3.5 rounded-xl text-xs font-semibold';
+            banner.innerText = '';
+            return;
+        }
+        if (type === 'success') {
+            banner.className = 'p-3.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-200 text-emerald-800';
+        } else {
+            banner.className = 'p-3.5 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-200 text-rose-700';
+        }
+        banner.innerText = message;
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function openCheckoutModal(plan = 'monthly', mode = 'trial') {
+        showCheckoutStatus('clear');
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('hidden');
+        }
+        updateCheckoutMode(mode);
         updateBillingCycle(plan);
         document.getElementById('checkoutModal').classList.remove('hidden');
     }
 
     function closeCheckoutModal() {
         document.getElementById('checkoutModal').classList.add('hidden');
+        showCheckoutStatus('clear');
         const emailError = document.getElementById('email-error');
         if (emailError) emailError.classList.add('hidden');
         const emailInput = document.getElementById('email');
@@ -1298,8 +1397,7 @@
     async function handleStripePayment(e) {
         e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'Processing Payment...';
+        setSubmitLoading(true, selectedCheckoutMode === 'trial' ? 'Activating 3-Month Free Trial...' : 'Processing Payment...');
 
         const doctorName = document.getElementById('doctor_name').value;
         const emailInput = document.getElementById('email');
@@ -1314,8 +1412,52 @@
         if (cardErrors) cardErrors.innerText = '';
         if (emailError) emailError.classList.add('hidden');
         if (emailInput) emailInput.classList.remove('border-rose-500', 'bg-rose-50/40');
+        showCheckoutStatus('clear');
 
         try {
+            if (selectedCheckoutMode === 'trial') {
+                const trialRes = await fetch('{{ url("/api/trial/register") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        doctor_name: doctorName,
+                        site_name: siteName,
+                        email: email,
+                        practice_type: practiceType,
+                        region: region,
+                        billing_cycle: selectedBillingCycle
+                    })
+                });
+                const trialData = await parseApiJson(trialRes);
+
+                if (trialRes.status === 422 || !trialRes.ok) {
+                    setSubmitLoading(false);
+                    let errorMsg = trialData.error || trialData.message || 'Validation failed. Please verify your details.';
+                    if (trialData.errors && trialData.errors.email && trialData.errors.email.length > 0) {
+                        errorMsg = trialData.errors.email[0];
+                        if (emailError && emailErrorText) {
+                            emailErrorText.innerText = errorMsg;
+                            emailError.classList.remove('hidden');
+                            if (emailInput) {
+                                emailInput.classList.add('border-rose-500', 'bg-rose-50/40');
+                                emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                emailInput.focus();
+                            }
+                            showCheckoutStatus('error', errorMsg);
+                            return;
+                        }
+                    }
+                    showCheckoutStatus('error', errorMsg);
+                    return;
+                }
+
+                const trialNote = trialData.trial_end ? ` Trial ends ${trialData.trial_end}.` : '';
+                showCheckoutStatus('success', `Success! 3-month free trial activated (no card required).${trialNote} CarelioEMR setup has started (takes 1-2 minutes before admin approval appears).`);
+                document.getElementById('checkoutForm').reset();
+                setSubmitLoading(false);
+                return;
+            }
+
             const res = await fetch('{{ url("/api/stripe/create-intent") }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -1332,10 +1474,9 @@
 
             // Handle duplicate email or validation errors (HTTP 422)
             if (res.status === 422 || !res.ok) {
-                submitBtn.disabled = false;
-                submitBtn.innerText = getSubmitLabel();
+                setSubmitLoading(false);
 
-                let errorMsg = data.message || 'Validation failed. Please verify your details.';
+                let errorMsg = data.error || data.message || 'Validation failed. Please verify your details.';
                 if (data.errors && data.errors.email && data.errors.email.length > 0) {
                     errorMsg = data.errors.email[0];
                     if (emailError && emailErrorText) {
@@ -1343,63 +1484,67 @@
                         emailError.classList.remove('hidden');
                         if (emailInput) {
                             emailInput.classList.add('border-rose-500', 'bg-rose-50/40');
+                            emailInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
                             emailInput.focus();
                         }
+                        showCheckoutStatus('error', errorMsg);
                         return;
                     }
                 }
 
                 if (cardErrors) {
                     cardErrors.innerText = errorMsg;
-                } else {
-                    alert(errorMsg);
                 }
+                showCheckoutStatus('error', errorMsg);
                 return;
             }
 
             if (data.clientSecret) {
-                const result = await stripe.confirmCardPayment(data.clientSecret, {
+                const result = await stripe.confirmCardSetup(data.clientSecret, {
                     payment_method: { card: card, billing_details: { name: doctorName, email: email } }
                 });
 
                 if (result.error) {
                     document.getElementById('card-errors').innerText = result.error.message;
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = getSubmitLabel();
-                } else if (result.paymentIntent && result.paymentIntent.status === 'succeeded') {
+                    showCheckoutStatus('error', result.error.message);
+                    setSubmitLoading(false);
+                } else if (result.setupIntent && result.setupIntent.status === 'succeeded') {
+                    setSubmitLoading(true, 'Confirming Subscription & Provisioning...');
                     const confirmRes = await fetch('{{ url("/api/stripe/confirm") }}', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ payment_intent_id: result.paymentIntent.id, doctor_name: doctorName, site_name: siteName, email: email })
+                        body: JSON.stringify({ setup_intent_id: result.setupIntent.id, doctor_name: doctorName, site_name: siteName, email: email, checkout_mode: selectedCheckoutMode })
                     });
                     const confirmData = await parseApiJson(confirmRes);
 
                     if (!confirmRes.ok) {
-                        submitBtn.disabled = false;
-                        submitBtn.innerText = getSubmitLabel();
+                        setSubmitLoading(false);
                         const errorMsg = confirmData.error || confirmData.message || 'Subscription could not be confirmed. Please contact support.';
                         if (cardErrors) {
                             cardErrors.innerText = errorMsg;
-                        } else {
-                            alert(errorMsg);
                         }
+                        showCheckoutStatus('error', errorMsg);
                         return;
                     }
 
-                    alert('Payment confirmed! CarelioEMR setup has started. It may take 1-2 minutes before the admin approval button appears.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerText = getSubmitLabel();
-                    closeCheckoutModal();
+                    const trialNote = confirmData.trial_end ? ` Trial ends ${confirmData.trial_end}.` : '';
+                    showCheckoutStatus('success', `Success! 3-month free trial activated ($0.00 charged today).${trialNote} CarelioEMR setup has started (takes 1-2 minutes before admin approval appears).`);
+                    document.getElementById('checkoutForm').reset();
+                    if (card) card.clear();
+                    setSubmitLoading(false);
+                } else {
+                    const fallbackMsg = 'Card verification did not complete. Please try again.';
+                    showCheckoutStatus('error', fallbackMsg);
+                    setSubmitLoading(false);
                 }
             }
         } catch (err) {
-            submitBtn.disabled = false;
-            submitBtn.innerText = getSubmitLabel();
+            setSubmitLoading(false);
+            const errMsg = err.message || 'An unexpected error occurred during payment processing.';
             if (cardErrors) {
-                cardErrors.innerText = err.message || 'An unexpected error occurred during payment processing.';
-            } else {
-                alert('Payment processing error. Please try again.');
+                cardErrors.innerText = errMsg;
             }
+            showCheckoutStatus('error', errMsg);
         }
     }
 </script>
