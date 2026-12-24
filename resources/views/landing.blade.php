@@ -46,7 +46,7 @@
 
             <button onclick="openCheckoutModal()" class="flex items-center space-x-1.5 2xl:space-x-2 px-3.5 2xl:px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-all cursor-pointer whitespace-nowrap">
                 <i data-lucide="credit-card" class="w-4 h-4 stroke-[2.5]"></i>
-                <span>Start 3-Mo Free Trial ($60/mo)</span>
+                <span>Try for Free</span>
             </button>
         </div>
 
@@ -54,7 +54,7 @@
         <div class="flex items-center space-x-2 xl:hidden shrink-0">
             <button onclick="openCheckoutModal()" class="hidden sm:flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-sm hover:bg-blue-700 transition-all cursor-pointer whitespace-nowrap">
                 <i data-lucide="credit-card" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-                <span>3-Mo Free Trial ($60/mo)</span>
+                <span>Try for Free</span>
             </button>
             <button onclick="toggleMobileMenu()" type="button" class="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200 transition-all cursor-pointer" aria-label="Toggle navigation menu">
                 <i data-lucide="menu" id="mobileMenuIcon" class="w-5 h-5"></i>
@@ -83,7 +83,7 @@
             </a>
             <button onclick="toggleMobileMenu(false); openCheckoutModal();" class="flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md shadow-blue-600/20 hover:bg-blue-700 transition-all cursor-pointer">
                 <i data-lucide="credit-card" class="w-4 h-4 stroke-[2.5]"></i>
-                <span>Start 3-Mo Free Trial ($60/mo)</span>
+                <span>Try for Free</span>
             </button>
         </div>
     </div>
@@ -131,7 +131,7 @@
                 <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
                     <button onclick="openCheckoutModal()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-blue-600 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer flex items-center justify-center space-x-2">
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
-                        <span>Start 3-Month Free Trial – Then $60/mo</span>
+                        <span>Try for Free</span>
                     </button>
                     
                     <a href="#services" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-100 transition-all text-center">
@@ -884,7 +884,7 @@
                     <p class="text-xs text-slate-500 font-semibold">Flexible month-to-month CarelioEMR cloud access.</p>
                     <div class="space-y-2.5">
                         <button onclick="openCheckoutModal('monthly', 'trial')" class="w-full py-4 rounded-2xl bg-blue-600 text-white font-black text-sm shadow-xl shadow-blue-600/25 hover:bg-blue-700 transition-all cursor-pointer">
-                            Start 3-Month Free Trial (No Card)
+                            Try for Free (No Card)
                         </button>
                         <button onclick="openCheckoutModal('monthly', 'buy')" class="w-full py-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs hover:bg-slate-200 transition-all cursor-pointer">
                             Or Buy Subscription Now ($60/mo)
@@ -938,7 +938,7 @@
 
                 <div class="space-y-2.5">
                     <button onclick="openCheckoutModal('yearly', 'trial')" class="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-sm shadow-xl shadow-emerald-600/25 hover:bg-emerald-700 transition-all cursor-pointer">
-                        Start 3-Month Free Trial (No Card)
+                        Try for Free (No Card)
                     </button>
                     <button onclick="openCheckoutModal('yearly', 'buy')" class="w-full py-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-bold text-xs hover:bg-slate-200 transition-all cursor-pointer">
                         Or Buy Yearly Now ($660/yr - Save $60)
@@ -1109,7 +1109,7 @@
 
             <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
                 <button type="button" id="modeBtnTrial" onclick="updateCheckoutMode('trial')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer bg-white text-blue-600 shadow-xs">
-                    3-Mo Free Trial (No Card)
+                    Try for Free (No Card)
                 </button>
                 <button type="button" id="modeBtnBuy" onclick="updateCheckoutMode('buy')" class="py-2 px-3 rounded-lg text-xs font-extrabold transition-all cursor-pointer text-slate-600 hover:text-slate-900">
                     Buy Now (Card)
@@ -1165,7 +1165,7 @@
             <div id="checkoutStatusBanner" class="hidden p-3.5 rounded-xl text-xs font-semibold"></div>
 
             <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl bg-blue-600 text-white font-black text-sm shadow-md hover:bg-blue-700 transition-all cursor-pointer flex items-center justify-center gap-2">
-                Start 3-Month Free Trial ($60/mo after)
+                Try for Free
             </button>
         </form>
 
@@ -1187,8 +1187,8 @@
     function getSubmitLabel() {
         if (selectedCheckoutMode === 'trial') {
             return selectedBillingCycle === 'yearly'
-                ? 'Start 3-Month Free Trial (No Card Required)'
-                : 'Start 3-Month Free Trial (No Card Required)';
+                ? 'Try for Free (No Card Required)'
+                : 'Try for Free (No Card Required)';
         }
         return selectedBillingCycle === 'yearly'
             ? 'Pay & Subscribe ($660/yr - save $60)'
@@ -1397,7 +1397,7 @@
     async function handleStripePayment(e) {
         e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
-        setSubmitLoading(true, selectedCheckoutMode === 'trial' ? 'Activating 3-Month Free Trial...' : 'Processing Payment...');
+        setSubmitLoading(true, selectedCheckoutMode === 'trial' ? 'Activating Free Trial...' : 'Processing Payment...');
 
         const doctorName = document.getElementById('doctor_name').value;
         const emailInput = document.getElementById('email');

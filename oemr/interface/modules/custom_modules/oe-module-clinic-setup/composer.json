@@ -1,0 +1,17 @@
+{
+    "name": "carelio/oe-module-clinic-setup",
+    "description": "CarelioEMR Self-Service Clinic Branding, Logo & Prescription/PDF Template Setup Module",
+    "type": "openemr-module",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Carelio Health",
+            "email": "support@carelioemr.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "OpenEMR\\Modules\\ClinicSetup\\": "src/"
+        }
+    }
+}
