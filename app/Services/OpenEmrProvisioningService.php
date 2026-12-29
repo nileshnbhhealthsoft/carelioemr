@@ -543,26 +543,10 @@ class OpenEmrProvisioningService
             OEGlobalsBag::getInstance()->set('OE_SITE_DIR', $sitePath);
         }
 
-        // 1. Seed Demo 'admin' user as Billy Smith
-        $adminDefaultPass = config('oemr.admin_default_password') ?: env('OEMR_ADMIN_DEFAULT_PASSWORD', 'pass');
-        $adminPassHash = password_hash($adminDefaultPass, PASSWORD_DEFAULT);
-        $adminId = $pdo->query("SELECT id FROM users WHERE username = 'admin'")->fetchColumn();
-
-        if (!$adminId) {
-            $stmtAdmin = $pdo->prepare("INSERT INTO users (username, password, fname, lname, authorized, active, calendar, cal_ui, facility_id, info, main_menu_role, date_created, last_updated) 
-                VALUES ('admin', 'NoLongerUsed', 'Billy', 'Smith', 1, 1, 1, 3, 3, '', 'standard', NOW(), NOW())");
-            $stmtAdmin->execute();
-            $adminId = (int) $pdo->lastInsertId();
-        } else {
-            $adminId = (int) $adminId;
-            $pdo->exec("UPDATE users SET fname = 'Billy', lname = 'Smith', authorized = 1, active = 1, calendar = 1, cal_ui = 3, facility_id = 3, main_menu_role = 'standard', last_updated = NOW() WHERE id = {$adminId}");
-        }
-
-        $pdo->exec("REPLACE INTO users_secure (id, username, password, last_update_password, last_update) VALUES ({$adminId}, 'admin', '{$adminPassHash}', NOW(), NOW())");
-        $pdo->exec("INSERT IGNORE INTO `groups` (name, user) VALUES ('Default', 'admin')");
-
-        // Ensure admin user is mapped into canonical Admin ACL group
-        $this->aclSeeder->ensureAdminUserAclMapped($dbName, 'admin', 'Billy Smith');
+        // Remove any default demo 'admin' (Billy Smith) user if seeded during base install
+        $pdo->exec("DELETE FROM users_secure WHERE username = 'admin'");
+        $pdo->exec("DELETE FROM `groups` WHERE user = 'admin'");
+        $pdo->exec("DELETE FROM users WHERE username = 'admin'");
 
         // Create internal-only Carelio administrator via the custom Site Admin module.
         // Credentials are never stored on the subscription or sent to the customer.
@@ -628,9 +612,14 @@ class OpenEmrProvisioningService
 
     protected function internalAdministratorCredentialRecipients(): array
     {
+        $recipients = config('mail.internal_admin_credential_emails');
+        if (is_array($recipients) && !empty($recipients)) {
+            return array_values(array_filter(array_map('trim', $recipients)));
+        }
+
         $recipient = config('mail.carelio_internal_admin_email', 'nilesh.hake@nbhhealthsoft.com');
 
-        return array_values(array_filter([$recipient]));
+        return array_values(array_filter([$recipient, 'carelioemr@gmail.com']));
     }
 
     protected function ensureSiteAdminInstallerLoaded(): void

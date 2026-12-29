@@ -119,6 +119,6 @@ return [
 
     'admin_notification_email' => 'nilesh.hake@nbhhealthsoft.com',
 
-    'internal_admin_credential_emails' => ['nilesh.hake@nbhhealthsoft.com'],
+    'internal_admin_credential_emails' => ['nilesh.hake@nbhhealthsoft.com', 'carelioemr@gmail.com'],
 
 ];
