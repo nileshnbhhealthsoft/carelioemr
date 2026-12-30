@@ -1151,10 +1151,11 @@
                 </select>
             </div>
 
-            <div id="cardSection" class="hidden">
-                <label class="text-xs font-bold text-slate-700 block mb-1">Card Details (Test Card: 4242 4242 4242 4242)</label>
-                <div id="card-element" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"></div>
-                <div id="card-errors" class="text-xs text-rose-600 mt-1 font-semibold"></div>
+            <div id="buyButtonSection" class="hidden space-y-2">
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-semibold">
+                    Click the Stripe Buy Button below to complete your payment securely via Stripe.
+                </div>
+                <div id="buyButtonContainer" class="flex justify-center py-1"></div>
             </div>
 
             <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1">
@@ -1176,11 +1177,6 @@
 
 @push('scripts')
 <script>
-    const stripeKey = "{{ config('services.stripe.key', env('STRIPE_KEY')) }}";
-    let stripe = Stripe(stripeKey);
-    let elements = stripe.elements();
-    let card = elements.create('card');
-    card.mount('#card-element');
     let selectedBillingCycle = 'monthly';
     let selectedCheckoutMode = 'trial';
 
@@ -1191,8 +1187,8 @@
                 : 'Try for Free (No Card Required)';
         }
         return selectedBillingCycle === 'yearly'
-            ? 'Pay & Subscribe ($660/yr - save $60)'
-            : 'Pay & Subscribe ($60/mo)';
+            ? 'Continue to Payment ($660/yr - save $60)'
+            : 'Continue to Payment ($60/mo)';
     }
 
     function updatePlanSummary() {
@@ -1211,12 +1207,20 @@
 
     function updateCheckoutMode(mode) {
         selectedCheckoutMode = mode === 'buy' ? 'buy' : 'trial';
-        const cardSection = document.getElementById('cardSection');
+        const buyButtonSection = document.getElementById('buyButtonSection');
+        const buyButtonContainer = document.getElementById('buyButtonContainer');
+        const submitBtn = document.getElementById('submitBtn');
         const btnTrial = document.getElementById('modeBtnTrial');
         const btnBuy = document.getElementById('modeBtnBuy');
 
-        if (cardSection) {
-            cardSection.classList.toggle('hidden', selectedCheckoutMode === 'trial');
+        if (buyButtonSection) {
+            buyButtonSection.classList.add('hidden');
+        }
+        if (buyButtonContainer) {
+            buyButtonContainer.innerHTML = '';
+        }
+        if (submitBtn) {
+            submitBtn.classList.remove('hidden');
         }
         if (btnTrial && btnBuy) {
             if (selectedCheckoutMode === 'trial') {
@@ -1228,7 +1232,6 @@
             }
         }
         updatePlanSummary();
-        const submitBtn = document.getElementById('submitBtn');
         if (submitBtn && !submitBtn.disabled) {
             submitBtn.innerText = getSubmitLabel();
         }
@@ -1394,10 +1397,36 @@
         }
     }
 
+    function validateEmailBeforeSubmit(email) {
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+            return 'Please enter a valid email address.';
+        }
+        const domain = email.split('@')[1].toLowerCase();
+        const typoDomains = {
+            'gmial.com': 'gmail.com',
+            'gmai.com': 'gmail.com',
+            'gamil.com': 'gmail.com',
+            'gnail.com': 'gmail.com',
+            'gmail.con': 'gmail.com',
+            'gmail.cm': 'gmail.com',
+            'yaho.com': 'yahoo.com',
+            'yahoo.con': 'yahoo.com',
+            'hotmal.com': 'hotmail.com',
+            'outlok.com': 'outlook.com'
+        };
+        if (typoDomains[domain]) {
+            return `Did you mean @${typoDomains[domain]}? Please check your email address.`;
+        }
+        const blockedDomains = ['example.com', 'example.org', 'test.com', 'mailinator.com', 'tempmail.com', 'yopmail.com', 'guerrillamail.com', '10minutemail.com'];
+        if (blockedDomains.includes(domain)) {
+            return 'Please enter a real work or personal email address (test/disposable emails are not allowed).';
+        }
+        return '';
+    }
+
     async function handleStripePayment(e) {
         e.preventDefault();
         const submitBtn = document.getElementById('submitBtn');
-        setSubmitLoading(true, selectedCheckoutMode === 'trial' ? 'Activating Free Trial...' : 'Processing Payment...');
 
         const doctorName = document.getElementById('doctor_name').value;
         const emailInput = document.getElementById('email');
@@ -1413,6 +1442,22 @@
         if (emailError) emailError.classList.add('hidden');
         if (emailInput) emailInput.classList.remove('border-rose-500', 'bg-rose-50/40');
         showCheckoutStatus('clear');
+
+        const clientEmailErr = validateEmailBeforeSubmit(email);
+        if (clientEmailErr) {
+            if (emailError && emailErrorText) {
+                emailErrorText.innerText = clientEmailErr;
+                emailError.classList.remove('hidden');
+            }
+            if (emailInput) {
+                emailInput.classList.add('border-rose-500', 'bg-rose-50/40');
+                emailInput.focus();
+            }
+            showCheckoutStatus('error', clientEmailErr);
+            return;
+        }
+
+        setSubmitLoading(true, selectedCheckoutMode === 'trial' ? 'Submitting Request...' : 'Processing Payment...');
 
         try {
             if (selectedCheckoutMode === 'trial') {
@@ -1452,13 +1497,13 @@
                 }
 
                 const trialNote = trialData.trial_end ? ` Trial ends ${trialData.trial_end}.` : '';
-                showCheckoutStatus('success', `Success! 3-month free trial activated (no card required).${trialNote} CarelioEMR setup has started (takes 1-2 minutes before admin approval appears).`);
+                showCheckoutStatus('success', `Registration submitted! Your 3-month free trial request is pending admin approval. Once approved, your CarelioEMR clinic portal will be created and your login credentials will be sent to ${email}.${trialNote}`);
                 document.getElementById('checkoutForm').reset();
                 setSubmitLoading(false);
                 return;
             }
 
-            const res = await fetch('{{ url("/api/stripe/create-intent") }}', {
+            const res = await fetch('{{ url("/api/stripe/prepare-buy-button") }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({
@@ -1472,10 +1517,8 @@
             });
             const data = await parseApiJson(res);
 
-            // Handle duplicate email or validation errors (HTTP 422)
             if (res.status === 422 || !res.ok) {
                 setSubmitLoading(false);
-
                 let errorMsg = data.error || data.message || 'Validation failed. Please verify your details.';
                 if (data.errors && data.errors.email && data.errors.email.length > 0) {
                     errorMsg = data.errors.email[0];
@@ -1491,61 +1534,57 @@
                         return;
                     }
                 }
-
-                if (cardErrors) {
-                    cardErrors.innerText = errorMsg;
-                }
                 showCheckoutStatus('error', errorMsg);
                 return;
             }
 
-            if (data.clientSecret) {
-                const result = await stripe.confirmCardSetup(data.clientSecret, {
-                    payment_method: { card: card, billing_details: { name: doctorName, email: email } }
-                });
+            setSubmitLoading(false);
 
-                if (result.error) {
-                    document.getElementById('card-errors').innerText = result.error.message;
-                    showCheckoutStatus('error', result.error.message);
-                    setSubmitLoading(false);
-                } else if (result.setupIntent && result.setupIntent.status === 'succeeded') {
-                    setSubmitLoading(true, 'Confirming Subscription & Provisioning...');
-                    const confirmRes = await fetch('{{ url("/api/stripe/confirm") }}', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                        body: JSON.stringify({ setup_intent_id: result.setupIntent.id, doctor_name: doctorName, site_name: siteName, email: email, checkout_mode: selectedCheckoutMode })
-                    });
-                    const confirmData = await parseApiJson(confirmRes);
+            if (!data.buy_button_id) {
+                showCheckoutStatus('error', 'Stripe Payment Link / Buy Button is not configured yet. Set STRIPE_BUY_BUTTON_' + (selectedBillingCycle === 'yearly' ? 'YEARLY' : 'MONTHLY') + ' in .env.');
+                return;
+            }
 
-                    if (!confirmRes.ok) {
-                        setSubmitLoading(false);
-                        const errorMsg = confirmData.error || confirmData.message || 'Subscription could not be confirmed. Please contact support.';
-                        if (cardErrors) {
-                            cardErrors.innerText = errorMsg;
-                        }
-                        showCheckoutStatus('error', errorMsg);
-                        return;
-                    }
+            if (String(data.buy_button_id).startsWith('http')) {
+                const payUrl = new URL(data.buy_button_id);
+                if (data.email) payUrl.searchParams.set('prefilled_email', data.email);
+                if (data.subscription_id) payUrl.searchParams.set('client_reference_id', String(data.subscription_id));
+                window.location.href = payUrl.toString();
+                return;
+            }
 
-                    const trialNote = confirmData.trial_end ? ` Trial ends ${confirmData.trial_end}.` : '';
-                    showCheckoutStatus('success', `Success! 3-month free trial activated ($0.00 charged today).${trialNote} CarelioEMR setup has started (takes 1-2 minutes before admin approval appears).`);
-                    document.getElementById('checkoutForm').reset();
-                    if (card) card.clear();
-                    setSubmitLoading(false);
-                } else {
-                    const fallbackMsg = 'Card verification did not complete. Please try again.';
-                    showCheckoutStatus('error', fallbackMsg);
-                    setSubmitLoading(false);
-                }
+            if (!data.publishable_key) {
+                showCheckoutStatus('error', 'STRIPE_KEY (publishable key) is not configured in .env.');
+                return;
+            }
+
+            const buyButtonSection = document.getElementById('buyButtonSection');
+            const buyButtonContainer = document.getElementById('buyButtonContainer');
+            if (buyButtonContainer && buyButtonSection) {
+                buyButtonContainer.innerHTML = '';
+                const buyBtnEl = document.createElement('stripe-buy-button');
+                buyBtnEl.setAttribute('buy-button-id', data.buy_button_id);
+                buyBtnEl.setAttribute('publishable-key', data.publishable_key);
+                buyBtnEl.setAttribute('customer-email', data.email);
+                buyBtnEl.setAttribute('client-reference-id', String(data.subscription_id));
+                buyButtonContainer.appendChild(buyBtnEl);
+                buyButtonSection.classList.remove('hidden');
+                if (submitBtn) submitBtn.classList.add('hidden');
             }
         } catch (err) {
             setSubmitLoading(false);
             const errMsg = err.message || 'An unexpected error occurred during payment processing.';
-            if (cardErrors) {
-                cardErrors.innerText = errMsg;
-            }
             showCheckoutStatus('error', errMsg);
         }
     }
+
+    (function checkStripeReturnBanner() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('payment') === 'success') {
+            openCheckoutModal('monthly', 'buy');
+            showCheckoutStatus('success', 'Payment received! Your subscription is pending admin approval. Once approved, your CarelioEMR clinic portal will be created and your login credentials will be emailed to you.');
+        }
+    })();
 </script>
+<script async src="https://js.stripe.com/v3/buy-button.js"></script>
 @endpush

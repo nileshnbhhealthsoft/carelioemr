@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureAdminAuthenticated;
 // Public Routes (Checkout & Payment Processing)
 Route::post('/admin/login', [StripeSubscriptionController::class, 'adminLogin']);
 Route::post('/trial/register', [StripeSubscriptionController::class, 'startFreeTrial']);
+Route::post('/stripe/prepare-buy-button', [StripeSubscriptionController::class, 'prepareBuyButton']);
 Route::post('/stripe/create-intent', [StripeSubscriptionController::class, 'createPaymentIntent']);
 Route::post('/stripe/confirm', [StripeSubscriptionController::class, 'confirmPayment']);
 Route::post('/stripe/webhook', [StripeSubscriptionController::class, 'handleWebhook']);

@@ -56,6 +56,39 @@ tailwind.config = {
       </div>
     </div>
 
+    {{-- Status Banner when not yet approved or provisioned --}}
+    @if($subscription && ($subscription->review_status !== 'approved' || $subscription->provision_status !== 'completed'))
+      <div class="bg-slate-900 border border-slate-700/60 rounded-2xl p-8 shadow-2xl text-center space-y-4">
+        @if($subscription->review_status === 'rejected')
+          <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </div>
+          <h2 class="text-lg font-bold text-white">Registration Not Approved</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            This registration request was not approved. Please contact CarelioEMR support for assistance.
+          </p>
+        @elseif($subscription->review_status === 'approved' && $subscription->provision_status !== 'completed')
+          <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h2 class="text-lg font-bold text-white">Clinic Portal Being Set Up</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Your account has been approved! Your CarelioEMR clinic portal is currently being set up (this takes ~3–4 minutes). You will receive an email with your login credentials as soon as it is ready.
+          </p>
+        @else
+          <div class="w-12 h-12 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h2 class="text-lg font-bold text-white">Pending Admin Approval</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Your CarelioEMR registration is pending admin approval. Once approved, your clinic portal will be created and your login credentials will be emailed to you.
+          </p>
+        @endif
+        <a href="{{ url('/') }}" class="inline-block mt-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all">
+          Back to Home
+        </a>
+      </div>
+    @else
     {{-- Login Card --}}
     <div class="bg-slate-900 border border-slate-700/60 rounded-2xl p-8 shadow-2xl">
       <div class="mb-6">
@@ -105,6 +138,7 @@ tailwind.config = {
         <span>DB: <span class="font-mono text-slate-400">{{ $subscription->openemr_database ?? 'carelio_tenant' }}</span></span>
       </div>
     </div>
+    @endif
 
     <div class="text-center mt-4 flex items-center justify-center gap-4 text-xs text-slate-500">
       <a href="{{ url('/') }}" class="hover:text-slate-300 transition-colors">← SaaS Home</a>

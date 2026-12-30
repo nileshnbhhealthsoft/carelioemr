@@ -95,6 +95,13 @@
                 <button onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700 text-sm font-black">&times;</button>
             </div>
         @endif
+
+        <div id="ajaxStatusBanner" class="hidden p-4 rounded-2xl text-xs font-bold flex items-center justify-between shadow-xs">
+            <div class="flex items-center space-x-2">
+                <span id="ajaxStatusText"></span>
+            </div>
+            <button type="button" onclick="document.getElementById('ajaxStatusBanner').classList.add('hidden')" class="text-sm font-black">&times;</button>
+        </div>
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
             <div>
                 <div class="flex items-center space-x-3">
@@ -235,7 +242,7 @@
                                     @endif
                                 </td>
 
-                                <td class="px-6 py-4.5 whitespace-nowrap">
+                                <td id="review-cell-{{ $sub->id }}" class="px-6 py-4.5 whitespace-nowrap">
                                     @if($sub->review_status == 'approved')
                                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Approved by {{ $sub->reviewed_by }} at {{ $sub->reviewed_at }}">
                                             <i data-lucide="check-check" class="w-3.5 h-3.5 text-emerald-600"></i>
@@ -259,16 +266,13 @@
                                     @endif
                                 </td>
 
-                                <td class="px-6 py-4.5 whitespace-nowrap">
-                                    @if($sub->provision_status == 'completed' && $sub->review_status == 'pending_review')
+                                <td id="action-cell-{{ $sub->id }}" class="px-6 py-4.5 whitespace-nowrap">
+                                    @if($sub->review_status == 'pending_review')
                                         <div class="flex items-center space-x-2">
-                                            <form action="{{ url('/admin/subscribers/' . $sub->id . '/approve') }}" method="POST" class="inline" onsubmit="return confirm('Approve tenant for {{ addslashes($sub->doctor_name) }}?');">
-                                                @csrf
-                                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 cursor-pointer">
-                                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                                                    <span>Approve</span>
-                                                </button>
-                                            </form>
+                                            <button type="button" onclick="openApproveModal({{ $sub->id }}, '{{ addslashes($sub->doctor_name) }}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center gap-1 cursor-pointer">
+                                                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                                <span>Approve</span>
+                                            </button>
 
                                             <button type="button" onclick="openRejectModal({{ $sub->id }}, '{{ addslashes($sub->doctor_name) }}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition-all flex items-center gap-1 cursor-pointer">
                                                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -280,13 +284,16 @@
                                             <i data-lucide="check" class="w-3.5 h-3.5"></i>
                                             <span>Approved ({{ $sub->reviewed_by ?? 'Admin' }})</span>
                                         </div>
+                                        @if($sub->provision_status !== 'completed' && $sub->provision_status !== 'failed')
+                                            <div class="text-[10px] text-amber-600 font-medium mt-0.5">Provisioning in progress… Refresh in a few minutes.</div>
+                                        @endif
                                     @elseif($sub->review_status == 'rejected')
                                         <div class="text-[11px] text-rose-600 font-semibold flex items-center gap-1">
                                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                                             <span>Rejected{{ $sub->rejection_reason ? ': ' . \Illuminate\Support\Str::limit($sub->rejection_reason, 20) : '' }}</span>
                                         </div>
                                     @else
-                                        <span class="text-[11px] text-slate-400 font-medium">Provisioning Required</span>
+                                        <span class="text-[11px] text-slate-400 font-medium">Pending Review</span>
                                     @endif
                                 </td>
 
@@ -316,6 +323,31 @@
 
 </div>
 
+<!-- Approve Modal -->
+<div id="approveModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="relative w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-2 text-emerald-600 font-black text-sm">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span>Approve Tenant Application</span>
+            </div>
+            <button type="button" id="approveCloseBtn" onclick="closeApproveModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 font-bold text-sm cursor-pointer">&times;</button>
+        </div>
+
+        <p class="text-xs text-slate-600 font-medium">
+            Are you sure you want to approve the request for <strong id="approveDoctorName" class="text-slate-900"></strong>? This will start creating their isolated database and CarelioEMR site (~3–4 minutes) and email them login credentials once ready.
+        </p>
+
+        <form id="approveForm" method="POST" action="" onsubmit="return handleApproveModalSubmit(this);">
+            @csrf
+            <div class="flex items-center justify-end space-x-2 pt-2">
+                <button type="button" id="approveCancelBtn" onclick="closeApproveModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Cancel</button>
+                <button type="submit" id="approveConfirmBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer shadow-sm">Confirm Approval</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Reject Modal -->
 <div id="rejectModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
     <div class="relative w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 space-y-4">
@@ -328,7 +360,7 @@
         </div>
 
         <p class="text-xs text-slate-600 font-medium">
-            Are you sure you want to reject the tenant setup for <strong id="rejectDoctorName" class="text-slate-900"></strong>? The provisioned database and site files will remain completely intact for audit.
+            Are you sure you want to reject the request for <strong id="rejectDoctorName" class="text-slate-900"></strong>? No database or site will be provisioned (if already provisioned, existing files remain intact for audit).
         </p>
 
         <form id="rejectForm" method="POST" action="">
@@ -347,6 +379,78 @@
 </div>
 
 <script>
+    function showAjaxBanner(type, message) {
+        const banner = document.getElementById('ajaxStatusBanner');
+        const text = document.getElementById('ajaxStatusText');
+        if (!banner || !text) return;
+        banner.className = 'p-4 rounded-2xl text-xs font-bold flex items-center justify-between shadow-xs border ' + (
+            type === 'error'
+                ? 'bg-rose-50 border-rose-200 text-rose-800'
+                : type === 'info'
+                    ? 'bg-amber-50 border-amber-200 text-amber-800'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+        );
+        text.textContent = message;
+        banner.classList.remove('hidden');
+    }
+    function openApproveModal(subId, doctorName) {
+        const form = document.getElementById('approveForm');
+        form.dataset.submitting = '0';
+        form.dataset.subId = String(subId);
+        form.dataset.doctorName = doctorName;
+        form.action = '{{ url('/admin/subscribers') }}/' + subId + '/approve';
+        document.getElementById('approveDoctorName').innerText = doctorName;
+        document.getElementById('approveModal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+    }
+    function closeApproveModal() {
+        document.getElementById('approveModal').classList.add('hidden');
+    }
+    function handleApproveModalSubmit(form) {
+        if (form.dataset.submitting === '1') {
+            return false;
+        }
+        form.dataset.submitting = '1';
+        const subId = form.dataset.subId;
+        const doctorName = form.dataset.doctorName || 'Subscriber';
+        const csrfInput = form.querySelector('input[name="_token"]');
+        const csrfToken = csrfInput ? csrfInput.value : '';
+
+        // Close modal immediately and update row UI so it cannot be clicked twice
+        closeApproveModal();
+        const reviewCell = document.getElementById('review-cell-' + subId);
+        if (reviewCell) {
+            reviewCell.innerHTML = '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200"><span>Approved</span></span>';
+        }
+        const actionCell = document.getElementById('action-cell-' + subId);
+        if (actionCell) {
+            actionCell.innerHTML = '<div class="text-[11px] text-emerald-700 font-semibold">Approved</div><div class="text-[10px] text-amber-600 font-medium mt-0.5">Provisioning in progress… Refresh in a few minutes.</div>';
+        }
+        showAjaxBanner('info', 'Approval submitted for ' + doctorName + '. Database & CarelioEMR site provisioning is running in the background (~3–4 minutes).');
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: new FormData(form)
+        })
+        .then(async function (res) {
+            const data = await res.json().catch(function () { return {}; });
+            if (!res.ok || !data.success) {
+                showAjaxBanner('error', data.error || data.message || 'Approval failed. Please refresh and check the status.');
+                return;
+            }
+            showAjaxBanner('success', data.message || ('Tenant for ' + doctorName + ' has been approved and provisioned.'));
+            setTimeout(function () { window.location.reload(); }, 1500);
+        })
+        .catch(function () {
+            showAjaxBanner('info', 'Provisioning is still running in the background for ' + doctorName + '. Click "Refresh Records" in a few minutes to see the updated status.');
+        });
+
+        return false;
+    }
     function openRejectModal(subId, doctorName) {
         document.getElementById('rejectForm').action = '{{ url('/admin/subscribers') }}/' + subId + '/reject';
         document.getElementById('rejectDoctorName').innerText = doctorName;

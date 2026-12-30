@@ -27,15 +27,6 @@ class AdminSubscriptionReviewController extends Controller
 
         $subscription = Subscription::findOrFail($id);
 
-        // 2. Validate prerequisites: provision_status = completed AND review_status = pending_review
-        if ($subscription->provision_status !== 'completed') {
-            $msg = 'Cannot approve: Tenant provisioning is not completed (current status: ' . ($subscription->provision_status ?? 'pending') . ').';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'error' => $msg], 422);
-            }
-            return redirect('/admin/dashboard')->with('error', $msg);
-        }
-
         if ($subscription->review_status !== 'pending_review') {
             $msg = 'Cannot approve: Subscription is not in pending_review status (current status: ' . ($subscription->review_status ?? 'none') . ').';
             if ($request->expectsJson()) {
@@ -44,7 +35,7 @@ class AdminSubscriptionReviewController extends Controller
             return redirect('/admin/dashboard')->with('error', $msg);
         }
 
-        // 3. Set review_status = approved, reviewed_at = now, reviewed_by = authenticated admin
+        // Set review_status = approved, reviewed_at = now, reviewed_by = authenticated admin
         $subscription->update([
             'review_status' => 'approved',
             'reviewed_at' => Carbon::now(),
@@ -52,7 +43,21 @@ class AdminSubscriptionReviewController extends Controller
             'rejection_reason' => null,
         ]);
 
-        // Phase 3E: Send final customer Site Ready email after successful admin approval
+        // Provision database & OpenEMR site only AFTER admin approval
+        if ($subscription->provision_status !== 'completed') {
+            \App\Jobs\ProvisionOpenEmrTenantJob::dispatch($subscription);
+            $msg = "Tenant for {$subscription->doctor_name} has been approved. Database & site provisioning has started in the background, and login credentials will be emailed once complete.";
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $msg,
+                    'subscription' => $subscription->fresh(),
+                ]);
+            }
+            return redirect('/admin/dashboard')->with('success', $msg);
+        }
+
+        // If already provisioned previously, send final customer Site Ready email immediately
         try {
             if (!empty($subscription->email)) {
                 $tempPassword = $subscription->initial_password_encrypted;
@@ -96,15 +101,7 @@ class AdminSubscriptionReviewController extends Controller
 
         $subscription = Subscription::findOrFail($id);
 
-        // 2. Validate prerequisites: provision_status = completed AND review_status = pending_review
-        if ($subscription->provision_status !== 'completed') {
-            $msg = 'Cannot reject: Tenant provisioning is not completed (current status: ' . ($subscription->provision_status ?? 'pending') . ').';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'error' => $msg], 422);
-            }
-            return redirect('/admin/dashboard')->with('error', $msg);
-        }
-
+        // 2. Validate prerequisites: review_status = pending_review
         if ($subscription->review_status !== 'pending_review') {
             $msg = 'Cannot reject: Subscription is not in pending_review status (current status: ' . ($subscription->review_status ?? 'none') . ').';
             if ($request->expectsJson()) {

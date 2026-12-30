@@ -781,27 +781,30 @@ class OpenEmrTenantAuditService
 
         // 6. Users & Admin Audit
         try {
-            $stmtAdminUser = $pdo->query("SELECT id, username, fname, lname, authorized, active FROM users WHERE username = 'admin' LIMIT 1");
+            $stmtAdminUser = $pdo->query("SELECT id, username, fname, lname, authorized, active FROM users WHERE username IN ('carelio_admin', 'admin') ORDER BY FIELD(username, 'carelio_admin', 'admin') LIMIT 1");
             $audit['admin_user_audit']['users_record'] = $stmtAdminUser->fetch() ?: null;
 
             if ($audit['admin_user_audit']['users_record']) {
-                $adminId = $audit['admin_user_audit']['users_record']['id'];
+                $adminId = (int) $audit['admin_user_audit']['users_record']['id'];
+                $adminUsername = (string) $audit['admin_user_audit']['users_record']['username'];
                 $stmtSec = $pdo->query("SELECT id, username, LENGTH(password) as hash_len FROM users_secure WHERE id = {$adminId} LIMIT 1");
                 $audit['admin_user_audit']['users_secure_record'] = $stmtSec->fetch() ?: null;
 
-                $stmtGrp = $pdo->query("SELECT user, name FROM `groups` WHERE user = 'admin' LIMIT 1");
+                $stmtGrp = $pdo->prepare("SELECT user, name FROM `groups` WHERE user = ? LIMIT 1");
+                $stmtGrp->execute([$adminUsername]);
                 $audit['admin_user_audit']['groups_record'] = $stmtGrp->fetch() ?: null;
 
                 // Check GACL group mapping for admin if tables have data
                 if ($audit['acl_audit']['existing_counts']['group_aro_maps'] > 0) {
-                    $stmtAro = $pdo->query("
+                    $stmtAro = $pdo->prepare("
                         SELECT gam.group_id 
                         FROM gacl_groups_aro_map gam
                         JOIN gacl_aro a ON gam.aro_id = a.id
                         JOIN gacl_aro_groups g ON gam.group_id = g.id
-                        WHERE a.value = 'admin' AND g.value = 'admin'
+                        WHERE a.value = ? AND g.value = 'admin'
                         LIMIT 1
                     ");
+                    $stmtAro->execute([$adminUsername]);
                     $audit['admin_user_audit']['gacl_mapped'] = (bool) $stmtAro->fetch();
                 } else {
                     $audit['admin_user_audit']['gacl_mapped'] = false;

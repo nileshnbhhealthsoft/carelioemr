@@ -35,6 +35,8 @@ return [
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
         'price_monthly' => env('STRIPE_PRICE_MONTHLY'),
         'price_yearly' => env('STRIPE_PRICE_YEARLY'),
+        'buy_button_monthly' => env('STRIPE_BUY_BUTTON_MONTHLY'),
+        'buy_button_yearly' => env('STRIPE_BUY_BUTTON_YEARLY'),
     ],
 
 ];

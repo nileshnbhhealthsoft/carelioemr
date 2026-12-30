@@ -70,16 +70,7 @@ class StripeSubscriptionController extends Controller
 
         $request->validate([
             'doctor_name' => 'required|string|max:255',
-            'email' => [
-                'required',
-                'email',
-                function ($attribute, $value, $fail) {
-                    $normalized = strtolower(trim((string) $value));
-                    if ($this->findActiveSubscriptionByEmail($normalized)) {
-                        $fail($this->duplicateEmailMessage());
-                    }
-                },
-            ],
+            'email' => $this->subscriptionEmailRules(),
             'site_name' => 'nullable|string|max:255',
             'practice_type' => 'nullable|string',
             'region' => 'nullable|string',
@@ -102,6 +93,7 @@ class StripeSubscriptionController extends Controller
                 'payment_status' => 'trialing',
                 'stripe_status' => 'trialing',
                 'provision_status' => 'pending',
+                'review_status' => 'pending_review',
                 'setup_cost_status' => 'setup_cost_additional_billed_separately',
                 'billing_cycle' => $billingCycle,
                 'billing_interval_months' => $plan['interval_months'],
@@ -114,27 +106,76 @@ class StripeSubscriptionController extends Controller
                 ->where('id', '!=', $subscription->id)
                 ->delete();
 
-            $subscriptionId = $subscription->id;
-            app()->terminating(function () use ($subscriptionId) {
-                $subscription = Subscription::find($subscriptionId);
-                if (!$subscription) {
-                    return;
-                }
-                try {
-                    if ($subscription->email) {
-                        Mail::to($subscription->email)->send(new RegistrationAcknowledgementMail($subscription));
-                    }
-                } catch (\Exception $mailEx) {
-                    \Log::warning('Registration acknowledgement mail error: ' . $mailEx->getMessage());
-                }
-                ProvisionOpenEmrTenantJob::dispatch($subscription);
-            });
+            $this->queuePendingReviewNotifications($subscription);
 
             return response()->json([
                 'success' => true,
-                'message' => '3-month free trial activated (no card required). CarelioEMR tenant provisioning has started.',
+                'message' => '3-month free trial registered (no card required). Your request is pending admin approval.',
                 'subscriber' => $subscription->fresh(),
                 'trial_end' => Carbon::now()->addDays(90)->toDateString(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Prepare a pending subscription record for Stripe Buy Button (Publishable Key Only).
+     */
+    public function prepareBuyButton(Request $request)
+    {
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $request->merge(['email' => $normalizedEmail]);
+
+        $request->validate([
+            'doctor_name' => 'required|string|max:255',
+            'email' => $this->subscriptionEmailRules(),
+            'site_name' => 'nullable|string|max:255',
+            'practice_type' => 'nullable|string',
+            'region' => 'nullable|string',
+            'billing_cycle' => 'nullable|in:monthly,yearly',
+        ]);
+
+        try {
+            $billingCycle = $request->billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+            $plan = $this->getSubscriptionPlan($billingCycle);
+            $siteName = trim((string) $request->site_name) ?: (($request->doctor_name ?? 'Doctor') . ' Practice');
+
+            $subscription = Subscription::updateOrCreate(
+                [
+                    'email' => $request->email,
+                    'payment_status' => 'pending',
+                ],
+                $this->filterSubscriptionPayload([
+                    'doctor_name' => $request->doctor_name,
+                    'site_name' => $siteName,
+                    'email' => $request->email,
+                    'practice_type' => $request->practice_type ?? 'General Practice',
+                    'region' => $request->region ?? 'CB',
+                    'amount' => $plan['amount_decimal'],
+                    'currency' => 'usd',
+                    'payment_status' => 'pending',
+                    'stripe_status' => 'pending',
+                    'provision_status' => 'pending',
+                    'review_status' => 'pending_review',
+                    'setup_cost_status' => 'setup_cost_additional_billed_separately',
+                    'billing_cycle' => $billingCycle,
+                    'billing_interval_months' => $plan['interval_months'],
+                    'discount_amount' => $plan['discount_amount'],
+                ])
+            );
+
+            $buyButtonId = $billingCycle === 'yearly'
+                ? config('services.stripe.buy_button_yearly')
+                : config('services.stripe.buy_button_monthly');
+
+            return response()->json([
+                'success' => true,
+                'subscription_id' => $subscription->id,
+                'email' => $subscription->email,
+                'billing_cycle' => $billingCycle,
+                'publishable_key' => config('services.stripe.key'),
+                'buy_button_id' => $buyButtonId,
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -151,17 +192,7 @@ class StripeSubscriptionController extends Controller
 
         $request->validate([
             'doctor_name' => 'required|string|max:255',
-            'email' => [
-                'required',
-                'email',
-                function ($attribute, $value, $fail) {
-                    $normalized = strtolower(trim((string) $value));
-
-                    if ($this->findActiveSubscriptionByEmail($normalized)) {
-                        $fail($this->duplicateEmailMessage());
-                    }
-                },
-            ],
+            'email' => $this->subscriptionEmailRules(),
             'site_name' => 'nullable|string|max:255',
             'practice_type' => 'nullable|string',
             'region' => 'nullable|string',
@@ -243,6 +274,7 @@ class StripeSubscriptionController extends Controller
                     'currency' => 'usd',
                     'payment_status' => 'pending',
                     'provision_status' => 'pending',
+                    'review_status' => 'pending_review',
                     'setup_cost_status' => 'setup_cost_additional_billed_separately',
                     'billing_cycle' => $billingCycle,
                     'billing_interval_months' => $plan['interval_months'],
@@ -347,6 +379,7 @@ class StripeSubscriptionController extends Controller
                     'currency' => 'usd',
                     'payment_status' => $subStatus,
                     'provision_status' => 'pending',
+                    'review_status' => 'pending_review',
                     'setup_cost_status' => 'setup_cost_additional_billed_separately',
                     'billing_cycle' => $billingCycle,
                     'billing_interval_months' => $plan['interval_months'],
@@ -378,25 +411,11 @@ class StripeSubscriptionController extends Controller
                         ->delete();
                 }
 
-                $subscriptionId = $subscription->id;
-                app()->terminating(function () use ($subscriptionId) {
-                    $subscription = Subscription::find($subscriptionId);
-                    if (!$subscription) {
-                        return;
-                    }
-                    try {
-                        if ($subscription->email) {
-                            Mail::to($subscription->email)->send(new RegistrationAcknowledgementMail($subscription));
-                        }
-                    } catch (\Exception $mailEx) {
-                        \Log::warning('Registration acknowledgement mail error: ' . $mailEx->getMessage());
-                    }
-                    ProvisionOpenEmrTenantJob::dispatch($subscription);
-                });
+                $this->queuePendingReviewNotifications($subscription);
 
                 return response()->json([
                     'success' => true,
-                    'message' => '3-month free trial activated ($0.00 charged today). CarelioEMR tenant provisioning has started.',
+                    'message' => '3-month free trial registered ($0.00 charged today). Your request is pending admin approval.',
                     'subscriber' => $subscription->fresh(),
                     'stripe_subscription_id' => $stripeSub->id,
                     'trial_end' => $stripeSub->trial_end ? Carbon::createFromTimestamp($stripeSub->trial_end)->toDateString() : null,
@@ -444,6 +463,7 @@ class StripeSubscriptionController extends Controller
                     'currency' => 'usd',
                     'payment_status' => $intent->status === 'succeeded' ? 'succeeded' : $intent->status,
                     'provision_status' => 'pending',
+                    'review_status' => 'pending_review',
                     'setup_cost_status' => 'setup_cost_additional_billed_separately',
                     'billing_cycle' => $intent->metadata->billing_cycle ?? 'monthly',
                     'billing_interval_months' => (int) ($intent->metadata->billing_interval_months ?? 1),
@@ -472,29 +492,12 @@ class StripeSubscriptionController extends Controller
             }
 
             if ($intent->status === 'succeeded') {
-                $subscriptionId = $subscription->id;
-
-                app()->terminating(function () use ($subscriptionId) {
-                    $subscription = Subscription::find($subscriptionId);
-                    if (!$subscription) {
-                        return;
-                    }
-
-                    try {
-                        if ($subscription->email) {
-                            Mail::to($subscription->email)->send(new RegistrationAcknowledgementMail($subscription));
-                        }
-                    } catch (\Exception $mailEx) {
-                        \Log::warning('Registration acknowledgement mail error: ' . $mailEx->getMessage());
-                    }
-
-                    ProvisionOpenEmrTenantJob::dispatch($subscription);
-                });
+                $this->queuePendingReviewNotifications($subscription);
             }
 
             return response()->json([
                 'success' => true,
-                'message' => 'Payment confirmed. CarelioEMR tenant provisioning has started.',
+                'message' => 'Payment confirmed. Your request is pending admin approval.',
                 'subscriber' => $subscription->fresh(),
                 'openemr_site_url' => $subscription->openemr_site_url,
                 'tenant_slug' => $subscription->tenant_slug,
@@ -617,6 +620,49 @@ class StripeSubscriptionController extends Controller
         ];
     }
 
+    protected function subscriptionEmailRules(): array
+    {
+        return [
+            'required',
+            'email:rfc,dns',
+            function ($attribute, $value, $fail) {
+                $normalized = strtolower(trim((string) $value));
+                $domain = substr(strrchr($normalized, '@') ?: '', 1);
+
+                $typoMap = [
+                    'gmial.com' => 'gmail.com',
+                    'gmai.com' => 'gmail.com',
+                    'gamil.com' => 'gmail.com',
+                    'gnail.com' => 'gmail.com',
+                    'gmail.con' => 'gmail.com',
+                    'gmail.cm' => 'gmail.com',
+                    'yaho.com' => 'yahoo.com',
+                    'yahoo.con' => 'yahoo.com',
+                    'hotmal.com' => 'hotmail.com',
+                    'outlok.com' => 'outlook.com',
+                ];
+                if (isset($typoMap[$domain])) {
+                    $fail("Did you mean @{$typoMap[$domain]}? Please enter a valid email address.");
+                    return;
+                }
+
+                $blockedDomains = [
+                    'example.com', 'example.org', 'example.net', 'test.com', 'test.org',
+                    'mailinator.com', 'tempmail.com', 'yopmail.com', 'guerrillamail.com',
+                    '10minutemail.com', 'trashmail.com', 'fakeinbox.com',
+                ];
+                if (in_array($domain, $blockedDomains, true)) {
+                    $fail('Please enter a real work or personal email address (test/disposable domains are not allowed).');
+                    return;
+                }
+
+                if ($this->findActiveSubscriptionByEmail($normalized)) {
+                    $fail($this->duplicateEmailMessage());
+                }
+            },
+        ];
+    }
+
     protected function findActiveSubscriptionByEmail(string $email, ?string $exceptPaymentIntentId = null): ?Subscription
     {
         $email = strtolower(trim($email));
@@ -658,6 +704,24 @@ class StripeSubscriptionController extends Controller
     protected function duplicateEmailMessage(): string
     {
         return 'This email address already has a CarelioEMR subscription. Please use a different email address or contact support.';
+    }
+
+    /**
+     * Queue registration acknowledgement to the customer and review notification to admin.
+     */
+    protected function queuePendingReviewNotifications(Subscription $subscription): void
+    {
+        try {
+            if ($subscription->email) {
+                Mail::to($subscription->email)->queue(new RegistrationAcknowledgementMail($subscription));
+            }
+            $adminEmail = config('mail.carelio_internal_admin_email', 'nilesh.hake@nbhhealthsoft.com');
+            if (!empty($adminEmail)) {
+                Mail::to($adminEmail)->queue(new AdminTenantReadyForReviewMail($subscription));
+            }
+        } catch (\Exception $mailEx) {
+            \Log::warning('Registration / admin notification mail error: ' . $mailEx->getMessage());
+        }
     }
 
     /**

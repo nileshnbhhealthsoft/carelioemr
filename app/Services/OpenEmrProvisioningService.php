@@ -120,11 +120,11 @@ class OpenEmrProvisioningService
             // Stage 11: Run health checks
             $this->verifyTenantHealth($subscription);
 
-            // Stage 12: Mark completed and transition to pending_review
+            // Stage 12: Mark provisioning completed without overwriting an already-approved review_status
             $subscription->update([
                 'provision_status' => 'completed',
                 'provision_error' => null,
-                'review_status' => 'pending_review',
+                'review_status' => $subscription->review_status ?: 'pending_review',
             ]);
 
             Log::info("Successfully Provisioned Canonical OpenEMR Tenant for #{$subscription->id} at {$siteUrl}");

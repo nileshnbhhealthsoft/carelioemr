@@ -44,21 +44,25 @@ class ProvisionOpenEmrTenantJob implements ShouldQueue
         $this->subscription->refresh();
 
         if ($provisionSuccess && $this->subscription->provision_status === 'completed') {
-            $alreadyPendingOrReviewed = in_array($this->subscription->review_status, ['pending_review', 'approved', 'rejected'], true);
-
-            $this->subscription->update([
-                'review_status' => 'pending_review',
-            ]);
-
-            if (!$alreadyPendingOrReviewed) {
-                $adminEmail = config('mail.carelio_internal_admin_email', 'nilesh.hake@nbhhealthsoft.com');
-                if (!empty($adminEmail)) {
-                    try {
-                        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\AdminTenantReadyForReviewMail($this->subscription));
-                    } catch (\Exception $adminMailEx) {
-                        Log::warning('Admin tenant ready notification error from job: ' . $adminMailEx->getMessage());
+            if ($this->subscription->review_status === 'approved') {
+                // Approved before provisioning: send Customer Site Ready email with temporary password now
+                try {
+                    if (!empty($this->subscription->email)) {
+                        $tempPassword = $this->subscription->initial_password_encrypted;
+                        \Illuminate\Support\Facades\Mail::to($this->subscription->email)->send(
+                            new \App\Mail\CustomerSiteReadyMail($this->subscription, $tempPassword)
+                        );
+                        $this->subscription->update(['initial_password_encrypted' => null]);
+                        Log::info("Customer Site Ready email dispatched after provisioning for approved subscription #{$this->subscription->id}.");
                     }
+                } catch (\Exception $mailEx) {
+                    Log::error("Failed to send Customer Site Ready email after provisioning for #{$this->subscription->id}: " . $mailEx->getMessage());
                 }
+                return;
+            }
+
+            if (!in_array($this->subscription->review_status, ['pending_review', 'approved', 'rejected'], true)) {
+                $this->subscription->update(['review_status' => 'pending_review']);
             }
         }
     }
